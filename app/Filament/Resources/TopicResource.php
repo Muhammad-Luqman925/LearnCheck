@@ -18,9 +18,29 @@ class TopicResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
     protected static ?string $navigationGroup = 'Bank Soal';
     protected static ?string $navigationLabel = 'Daftar Topik';
-    protected static ?string $pluralLabel = 'Daftar Topik';
+    protected static ?string $modelLabel = 'Topik';
+    protected static ?string $pluralModelLabel = 'Daftar Topik';
     protected static ?int $navigationSort = 1;
     protected static ?string $slug = 'topics';
+
+    // ✅ Badge jumlah topik aktif di sidebar
+    public static function getNavigationBadge(): ?string
+    {
+        // Hanya hitung topik yang aktif
+        return (string) Topic::where('is_active', true)->count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'success'; // Bisa diganti: primary, warning, danger, gray
+    }
+
+    // 🔒 hanya dosen & admin yang bisa lihat menu
+    public static function shouldRegisterNavigation(): bool
+    {
+        $user = Filament::auth()->user();
+        return $user && in_array($user->role, ['dosen', 'admin']);
+    }
 
     public static function form(Form $form): Form
     {
@@ -39,6 +59,7 @@ class TopicResource extends Resource
                 ->label('Feedback Umum')
                 ->rows(3)
                 ->placeholder('Tuliskan umpan balik umum untuk topik ini...'),
+
             Forms\Components\Toggle::make('is_active')
                 ->label('Aktifkan Topik Ini?')
                 ->default(true),
@@ -61,23 +82,24 @@ class TopicResource extends Resource
                 Tables\Columns\TextColumn::make('feedback')
                     ->label('Feedback')
                     ->limit(50),
-                    
+
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('Status')
                     ->onColor('success')
                     ->offColor('danger')
                     ->onIcon('heroicon-o-check-circle')
                     ->offIcon('heroicon-o-x-circle'),
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d M Y H:i'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()->label('Ubah'),
+                Tables\Actions\DeleteAction::make()->label('Hapus'),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\DeleteBulkAction::make()->label('Hapus Terpilih'),
             ]);
     }
 
@@ -89,13 +111,4 @@ class TopicResource extends Resource
             'edit' => Pages\EditTopic::route('/{record}/edit'),
         ];
     }
-
-    // hanya dosen/admin yang bisa lihat menu ini
-    public static function shouldRegisterNavigation(): bool
-    {
-        $user = Filament::auth()->user();
-
-        return $user && in_array($user->role, ['dosen', 'admin']);
-    }
-
 }

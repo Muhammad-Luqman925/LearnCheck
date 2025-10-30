@@ -16,10 +16,22 @@ class MahasiswaResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationGroup = 'Manajemen mahasiswa';
+    protected static ?string $navigationGroup = 'Manajemen Mahasiswa';
     protected static ?string $navigationLabel = 'Mahasiswa';
-    protected static ?string $pluralLabel = 'Mahasiswa';
+    protected static ?string $modelLabel = 'Mahasiswa';
+    protected static ?string $pluralModelLabel = 'Daftar Mahasiswa';
     protected static ?string $navigationIcon = 'heroicon-o-users';
+
+    // ✅ Badge jumlah mahasiswa aktif
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) User::where('role', 'mahasiswa')->count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'primary'; // opsi: primary, success, warning, danger, gray
+    }
 
     public static function table(Table $table): Table
     {
@@ -44,8 +56,9 @@ class MahasiswaResource extends Resource
                 Tables\Columns\BadgeColumn::make('role')
                     ->label('Status')
                     ->colors([
-                        'primary' => fn ($state) => $state === 'mahasiswa',
-                    ]),
+                        'primary' => fn($state) => $state === 'mahasiswa',
+                    ])
+                    ->formatStateUsing(fn($state) => ucfirst($state)), // tampilkan huruf besar di awal
             ])
             ->filters([
                 // 🎓 Filter Jurusan & Kelas (dependent)
@@ -70,11 +83,10 @@ class MahasiswaResource extends Resource
                                     ->pluck('name', 'id')
                                     ->toArray();
                             })
-                            ->disabled(fn (callable $get) => !$get('major_id'))
+                            ->disabled(fn(callable $get) => !$get('major_id'))
                             ->searchable(),
                     ])
                     ->query(function ($query, array $data) {
-                        // Filter otomatis berdasarkan jurusan & kelas
                         if ($data['major_id']) {
                             $query->where('major_id', $data['major_id']);
                         }
@@ -83,18 +95,18 @@ class MahasiswaResource extends Resource
                         }
                     }),
 
-                // 🧩 Filter tambahan: hanya tampilkan mahasiswa
+                // 🧩 Filter tambahan: hanya mahasiswa
                 Tables\Filters\Filter::make('mahasiswa_only')
                     ->label('Hanya Mahasiswa')
-                    ->query(fn ($query) => $query->where('role', 'mahasiswa'))
+                    ->query(fn($query) => $query->where('role', 'mahasiswa'))
                     ->default(),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()->label('Ubah'),
+                Tables\Actions\DeleteAction::make()->label('Hapus'),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\DeleteBulkAction::make()->label('Hapus Terpilih'),
             ]);
     }
 

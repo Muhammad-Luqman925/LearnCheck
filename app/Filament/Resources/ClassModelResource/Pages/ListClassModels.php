@@ -10,10 +10,16 @@ class ListClassModels extends ListRecords
 {
     protected static string $resource = ClassModelResource::class;
 
+    // ✅ Judul halaman (ganti "Class Models" → "Daftar Kelas")
+    protected static ?string $title = 'Daftar Kelas';
+
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->label('Tambah Kelas') // ✅ ubah teks tombol
+                ->icon('heroicon-o-plus-circle') // opsional: tambah ikon
+                ->color('success'), // opsional: ubah warna tombol (hijau)
         ];
     }
 }

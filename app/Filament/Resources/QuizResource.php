@@ -17,7 +17,20 @@ class QuizResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
     protected static ?string $navigationGroup = 'Bank Soal';
     protected static ?string $navigationLabel = 'Daftar Kuis';
-    protected static ?string $pluralModelLabel = 'Kuis';
+    protected static ?string $modelLabel = 'Kuis';
+    protected static ?string $pluralModelLabel = 'Daftar Kuis';
+    protected static ?int $navigationSort = 3;
+
+    // ✅ Tampilkan badge jumlah kuis di sidebar
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) Quiz::count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'info'; // bisa: primary, success, warning, danger, gray
+    }
 
     public static function form(Form $form): Form
     {
@@ -35,7 +48,7 @@ class QuizResource extends Resource
                             ->rows(2)
                             ->placeholder('Opsional'),
 
-                        // ✅ Input durasi dalam menit (disimpan dalam detik)
+                        // ✅ Input durasi (menit → detik)
                         Forms\Components\TextInput::make('duration')
                             ->label('Durasi (menit)')
                             ->numeric()
@@ -44,13 +57,11 @@ class QuizResource extends Resource
                             ->required()
                             ->default(10)
                             ->hint('Masukkan dalam menit, contoh: 30 = 30 menit')
-                            // Saat form edit dibuka, ubah detik → menit
                             ->afterStateHydrated(function ($component, $record) {
                                 if ($record && $record->duration) {
                                     $component->state(round($record->duration / 60));
                                 }
                             })
-                            // Saat disimpan, ubah menit → detik
                             ->dehydrateStateUsing(fn ($state) => (int) $state * 60)
                             ->helperText('Durasi akan otomatis dikonversi ke detik di sistem.'),
 
@@ -82,7 +93,6 @@ class QuizResource extends Resource
                     ->searchable()
                     ->sortable(),
 
-                // ✅ Tampilkan durasi dalam menit
                 Tables\Columns\TextColumn::make('duration')
                     ->label('Durasi')
                     ->formatStateUsing(fn ($state) => $state ? round($state / 60) . ' menit' : '-')
@@ -108,12 +118,12 @@ class QuizResource extends Resource
             ])
             ->filters([])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()->label('Ubah'),
+                Tables\Actions\DeleteAction::make()->label('Hapus'),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()->label('Hapus Terpilih'),
                 ]),
             ]);
     }

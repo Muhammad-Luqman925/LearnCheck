@@ -6,7 +6,7 @@ use App\Filament\Resources\QuizSessionResource\Pages;
 use App\Models\QuizSession;
 use App\Models\User;
 use App\Models\Major;
-use App\Models\ClassModel; // pastikan ini sesuai nama model kelas kamu
+use App\Models\ClassModel;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Tables;
@@ -23,10 +23,36 @@ class QuizSessionResource extends Resource
     protected static ?string $navigationLabel = 'Hasil Kuis Mahasiswa';
     protected static ?int $navigationSort = 1;
 
+    // ✅ Label Bahasa Indonesia
+    protected static ?string $modelLabel = 'Hasil Kuis';
+    protected static ?string $pluralModelLabel = 'Daftar Hasil Kuis Mahasiswa';
+
+    // ✅ Menentukan siapa saja yang bisa lihat menu ini
     public static function shouldRegisterNavigation(): bool
     {
         $user = Filament::auth()->user();
         return $user && in_array($user->role, ['admin', 'dosen']);
+    }
+
+    // ✅ Tambahkan badge (angka jumlah hasil kuis)
+    public static function getNavigationBadge(): ?string
+    {
+        // Bisa filter sesuai role
+        $user = Filament::auth()->user();
+
+        if ($user && $user->role === 'dosen') {
+            // misal nanti kalau dosen hanya melihat mahasiswa bimbingan tertentu
+            return (string) QuizSession::count();
+        }
+
+        // default untuk admin
+        return (string) QuizSession::count();
+    }
+
+    // (Opsional) ubah warna badge-nya
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'success'; // pilihan: primary, success, warning, danger, gray
     }
 
     public static function table(Table $table): Table
@@ -64,12 +90,10 @@ class QuizSessionResource extends Resource
                     ->dateTime('d M Y H:i'),
             ])
             ->filters([
-                // 📅 Filter Hari Ini
                 Tables\Filters\Filter::make('today')
                     ->label('Kuis Hari Ini')
                     ->query(fn ($query) => $query->whereDate('created_at', now()->toDateString())),
 
-                // 🎓 Filter Gabungan: Jurusan & Kelas
                 Tables\Filters\Filter::make('jurusan_kelas')
                     ->label('Filter Jurusan & Kelas')
                     ->form([
@@ -105,11 +129,11 @@ class QuizSessionResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ViewAction::make()->label('Lihat Detail'),
+                Tables\Actions\DeleteAction::make()->label('Hapus'),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\DeleteBulkAction::make()->label('Hapus Terpilih'),
             ]);
     }
 

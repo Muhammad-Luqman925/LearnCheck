@@ -19,7 +19,8 @@ class QuestionResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-question-mark-circle';
     protected static ?string $navigationGroup = 'Bank Soal';
     protected static ?string $navigationLabel = 'Kumpulan Soal';
-    protected static ?string $pluralLabel = 'Kumpulan Soal';
+    protected static ?string $modelLabel = 'Soal';
+    protected static ?string $pluralModelLabel = 'Kumpulan Soal';
     protected static ?int $navigationSort = 2;
     protected static ?string $slug = 'questions';
 
@@ -28,6 +29,17 @@ class QuestionResource extends Resource
     {
         $user = Filament::auth()->user();
         return $user && in_array($user->role, ['admin', 'dosen']);
+    }
+
+    // ✅ Badge jumlah soal di sidebar
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) Question::count();
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'primary'; // opsi lain: success, warning, danger, gray
     }
 
     public static function form(Form $form): Form
@@ -83,9 +95,10 @@ class QuestionResource extends Resource
                             ->required(),
                     ])
                     ->collapsible(),
+
                 Forms\Components\Toggle::make('is_active')
-                ->label('Aktifkan Soal?')
-                ->default(true),
+                    ->label('Aktifkan Soal?')
+                    ->default(true),
             ]);
     }
 
@@ -110,25 +123,24 @@ class QuestionResource extends Resource
                         'sulit' => 'danger',
                         default => 'gray',
                     }),
-            Tables\Columns\ToggleColumn::make('is_active')
-                ->label('Aktif?')
-                ->onIcon('heroicon-o-check-circle')
-                ->offIcon('heroicon-o-x-circle')
-                ->onColor('success')
-                ->offColor('danger'),
 
-
+                Tables\Columns\ToggleColumn::make('is_active')
+                    ->label('Aktif?')
+                    ->onIcon('heroicon-o-check-circle')
+                    ->offIcon('heroicon-o-x-circle')
+                    ->onColor('success')
+                    ->offColor('danger'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d M Y H:i'),
             ])
             ->filters([])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()->label('Ubah'),
+                Tables\Actions\DeleteAction::make()->label('Hapus'),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\DeleteBulkAction::make()->label('Hapus Terpilih'),
             ]);
     }
 
