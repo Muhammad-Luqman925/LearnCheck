@@ -65,7 +65,7 @@
                 <img src="{{ asset('images/class.svg') }}" alt="icon" class="w-4 h-4">
                 <span>Kelas</span>
             </div>
-            <p class="ml-6 text-gray-800">{{ $user->classModel->name ?? '-' }}</p>
+            <p class="ml-6 text-gray-800">{{ $user->class->name ?? '-' }}</p>
         </div>
 
         <div>
