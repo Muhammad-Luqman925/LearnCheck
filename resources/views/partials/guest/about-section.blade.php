@@ -48,66 +48,66 @@
     </div>
 </section>
 
-<section class="max-w-6xl mx-auto  space-y-16 bg-white shadow rounded-lg p-10">
+<section class="max-w-6xl mx-auto space-y-16 bg-white shadow rounded-lg p-10">
     <h2 class="text-2xl font-bold text-[#2A8E9E] mb-6 text-center">Panduan Penggunaan Setelah Login</h2>
-  <!-- Step 1 -->
-  <div class="flex flex-col md:flex-row items-center gap-10">
-    <img src="{{ asset('images/step-login.png') }}" alt="Langkah 1 - Login" class="w-full md:w-1/2 rounded-lg shadow">
-    <div class="md:w-1/2">
-      <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">1. Masuk ke Akun Anda</h3>
-      <p class="text-gray-600 text-sm leading-relaxed">
-        Setelah membuka website, klik tombol <b>"Mulai Kuis"</b>. 
-        Masukkan Nama, NIM, Jurusan dan Kelas Anda, lalu tekan <b>Mulai Kuis</b> untuk masuk ke sistem.
-      </p>
+    
+    {{-- Hapus md:flex-row dan items-center --}}
+    <div class="flex flex-col gap-10">
+        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional: agar teks lebih lebar) --}}
+            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">1. Masuk ke Akun Anda</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Setelah membuka website, klik tombol <b>"Mulai Kuis"</b>. 
+                Masukkan Nama, NIM, Jurusan dan Kelas Anda, lalu tekan <b>Mulai Kuis</b> untuk masuk ke sistem.
+            </p>
+        </div>
+        <img src="{{ asset('images/step-login.png') }}" alt="Langkah 1 - Login" class="w-full rounded-lg shadow">
     </div>
-  </div>
 
-  <!-- Step 2 -->
-  <div class="flex flex-col md:flex-row-reverse items-center gap-10">
-    <img src="{{ asset('images/step-dashboard.png') }}" alt="Langkah 2 - Dashboard" class="w-full md:w-1/2 rounded-lg shadow">
-    <div class="md:w-1/2">
-      <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">2. Lihat Dashboard</h3>
-      <p class="text-gray-600 text-sm leading-relaxed">
-        Setelah login, Anda akan diarahkan ke halaman <b>Dashboard</b> yang menampilkan pengumuman, status kuis, dan progres belajar Anda.
-      </p>
+    {{-- Hapus md:flex-row-reverse dan items-center --}}
+    <div class="flex flex-col gap-10">
+        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
+            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">2. Lihat Dashboard</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Setelah login, Anda akan diarahkan ke halaman <b>Dashboard</b> yang menampilkan pengumuman, status kuis, dan progres belajar Anda.
+            </p>
+        </div>
+        <img src="{{ asset('images/step-dashboard.png') }}" alt="Langkah 2 - Dashboard" class="w-full rounded-lg shadow">
     </div>
-  </div>
 
-  <!-- Step 3 -->
-  <div class="flex flex-col md:flex-row items-center gap-10">
-    <img src="{{ asset('images/step-kuis.png') }}" alt="Langkah 3 - Mulai Kuis" class="w-full md:w-1/2 rounded-lg shadow">
-    <div class="md:w-1/2">
-      <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">3. Pilih dan Mulai Kuis</h3>
-      <p class="text-gray-600 text-sm leading-relaxed">
-        Masuk ke menu <b>Daftar Kuis</b>, lalu pilih kuis yang aktif. 
-        Baca instruksi dan tekan <b>Mulai</b> untuk memulai pengerjaan.
-      </p>
+    {{-- Hapus md:flex-row dan items-center --}}
+    <div class="flex flex-col gap-10">
+        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
+            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">3. Pilih dan Mulai Kuis</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Masuk ke menu <b>Daftar Kuis</b>, lalu pilih kuis yang aktif. 
+                Baca instruksi dan tekan <b>Mulai</b> untuk memulai pengerjaan.
+            </p>
+        </div>
+        <img src="{{ asset('images/step-kuis.png') }}" alt="Langkah 3 - Mulai Kuis" class="w-full rounded-lg shadow">
     </div>
-  </div>
 
-  <!-- Step 4 -->
-  <div class="flex flex-col md:flex-row-reverse items-center gap-10">
-    <img src="{{ asset('images/step-soal.png') }}" alt="Langkah 4 - Menjawab Soal" class="w-full md:w-1/2 rounded-lg shadow">
-    <div class="md:w-1/2">
-      <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">4. Menjawab Soal</h3>
-      <p class="text-gray-600 text-sm leading-relaxed">
-        Jawab pertanyaan sesuai tingkat keyakinan Anda. 
-        Sistem akan menyesuaikan tingkat kesulitan berdasarkan jawaban yang Anda berikan.
-      </p>
+    {{-- Hapus md:flex-row-reverse dan items-center --}}
+    <div class="flex flex-col gap-10">
+        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
+            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">4. Menjawab Soal</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Jawab pertanyaan sesuai tingkat keyakinan Anda. 
+                Sistem akan menyesuaikan tingkat kesulitan berdasarkan jawaban yang Anda berikan.
+            </p>
+        </div>
+        <img src="{{ asset('images/step-soal.png') }}" alt="Langkah 4 - Menjawab Soal" class="w-full rounded-lg shadow">
     </div>
-  </div>
 
-  <!-- Step 5 -->
-  <div class="flex flex-col md:flex-row items-center gap-10">
-    <img src="{{ asset('images/step-hasil.png') }}" alt="Langkah 5 - Melihat Hasil" class="w-full md:w-1/2 rounded-lg shadow">
-    <div class="md:w-1/2">
-      <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">5. Melihat Hasil & Analisis</h3>
-      <p class="text-gray-600 text-sm leading-relaxed">
-        Setelah kuis selesai, buka menu <b>Hasil Kuis</b> untuk melihat skor Anda, grafik miskonsepsi, 
-        dan rekomendasi materi yang perlu dipelajari kembali.
-      </p>
+    {{-- Hapus md:flex-row dan items-center --}}
+    <div class="flex flex-col gap-10">
+        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
+            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">5. Melihat Hasil & Analisis</h3>
+            <p class="text-gray-600 text-sm leading-relaxed">
+                Setelah kuis selesai, buka menu <b>Hasil Kuis</b> untuk melihat skor Anda, grafik miskonsepsi, 
+                dan rekomendasi materi yang perlu dipelajari kembali.
+            </p>
+        </div>
+        <img src="{{ asset('images/step-hasil.png') }}" alt="Langkah 5 - Melihat Hasil" class="w-full rounded-lg shadow">
     </div>
-  </div>
-
 </section>
 <br>

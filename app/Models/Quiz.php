@@ -14,6 +14,7 @@ class Quiz extends Model
         'description',
         'duration',
         'is_active',
+        'access_code',
     ];
 
     /** 

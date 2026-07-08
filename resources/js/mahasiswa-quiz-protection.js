@@ -1,30 +1,71 @@
-/**
- * Proteksi navigasi & tab selama kuis berlangsung
- * ===============================================
- * Mencegah user keluar dari halaman kuis, refresh,
- * atau berpindah tab lebih dari 3 kali.
- */
-
 document.addEventListener("DOMContentLoaded", () => {
     const maxWarnings = 3;
     let warningCount = 0;
     let tabWarningCount = 0;
+    let lastVisibilityTs = 0; // untuk debounce visibilitychange (ms)
+    // flag kontrol tambahan (bisa juga digunakan oleh script lain)
+    window._quizNavigationProtected = true;
 
-    // ⚠️ Cegah refresh / close tab / back navigation
-    window.onbeforeunload = function () {
-        if (warningCount < maxWarnings) {
-            warningCount++;
-            return "⚠️ Jika Anda meninggalkan halaman, kemajuan kuis mungkin hilang.";
-        } else {
-            alert("🚨 Anda sudah meninggalkan halaman sebanyak 3 kali. Kuis akan dianggap selesai.");
-            window.location.href = window.quizFinishUrl;
-        }
+    // Helper untuk non-aktifkan / aktifkan proteksi (panggil sebelum submit)
+    window.quizDisableNavigationProtection = function () {
+        try {
+            window.onbeforeunload = null;
+        } catch (e) {}
+        window._quizNavigationProtected = false;
+    };
+    window.quizEnableNavigationProtection = function () {
+        window._quizNavigationProtected = true;
+        window.onbeforeunload = handleBeforeUnload;
     };
 
-    // 🚫 Cegah klik link navigasi (header/footer)
-    document.querySelectorAll("a:not(.quiz-safe), button:not(.quiz-safe)").forEach((el) => {
-        el.addEventListener("click", (e) => {
+    // beforeunload handler tersentral
+    function handleBeforeUnload(e) {
+        if (!window._quizNavigationProtected) return undefined;
+        if (warningCount < maxWarnings) {
+            warningCount++;
             e.preventDefault();
+            e.returnValue =
+                "⚠️ Jika Anda meninggalkan halaman, kemajuan kuis mungkin hilang.";
+            return e.returnValue;
+        } else {
+            try {
+                alert(
+                    "🚨 Anda sudah meninggalkan halaman sebanyak 3 kali. Kuis akan dianggap selesai."
+                );
+                window._quizNavigationProtected = false;
+                // Pastikan quizFinishUrl ter-define di global sebelum ini dipakai
+                window.location.href = window.quizFinishUrl;
+            } catch (err) {}
+            return undefined;
+        }
+    }
+
+    // Pasang handler awal
+    window.onbeforeunload = handleBeforeUnload;
+
+    // Event delegation untuk klik navigasi
+    document.body.addEventListener("click", (e) => {
+        const el = e.target.closest("a[href], button");
+        if (!el) return;
+
+        // Jika proteksi nonaktif (mis. sedang submit), biarkan
+        if (!window._quizNavigationProtected) return;
+
+        // Jika klik terjadi di dalam modal Swal2, biarkan (penting!)
+        // SweetAlert2 container class biasanya 'swal2-container' / 'swal2-popup' / 'swal2-modal'
+        if (e.target.closest(".swal2-container, .swal2-popup, .swal2-modal"))
+            return;
+
+        // Kecualikan elemen yang diberi kelas/atribut quiz-safe
+        if (el.classList && el.classList.contains("quiz-safe")) return;
+        if (el.hasAttribute("data-quiz-safe")) return;
+
+        // Hanya block link nyata dan button type=button (bukan submit)
+        const isLink = el.matches("a[href]");
+        const isButtonTypeButton = el.matches('button[type="button"]');
+        if (isLink || isButtonTypeButton) {
+            e.preventDefault();
+            // tampilkan modal blokir
             Swal.fire({
                 title: "Navigasi Diblokir 🚫",
                 text: "Anda tidak dapat meninggalkan halaman kuis sebelum menyelesaikannya.",
@@ -34,16 +75,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 allowOutsideClick: false,
                 allowEscapeKey: false,
             });
-        });
+        }
+        // tombol submit (type="submit") atau button tanpa type (default submit dalam form) dibiarkan
     });
 
-    // 🔔 Deteksi pindah tab (visibility change)
+    // Deteksi pindah tab (visibility change) dengan debounce
     document.addEventListener("visibilitychange", async () => {
+        if (!window._quizNavigationProtected) return;
+
+        const now = Date.now();
+        // ignore rapid duplicate visibilitychange events (mis. within 700ms)
+        if (now - lastVisibilityTs < 700) return;
+        lastVisibilityTs = now;
+
         if (document.hidden) {
             tabWarningCount++;
+
             try {
-                new Audio("/sounds/beep.mp3").play();
-            } catch {}
+                // coba mainkan bunyi, tapi jangan block bila gagal
+                new Audio("/sounds/beep.mp3").play().catch(() => {});
+            } catch (e) {}
 
             if (tabWarningCount < maxWarnings) {
                 await Swal.fire({
@@ -66,28 +117,40 @@ document.addEventListener("DOMContentLoaded", () => {
                     allowEscapeKey: false,
                 });
 
-                // ✅ kirim ke server
                 if (window.quizSessionId) {
-                    navigator.sendBeacon("/api/quiz/mark-stopped", JSON.stringify({
+                    const payload = JSON.stringify({
                         session_id: window.quizSessionId,
-                        reason: "tab_violation"
-                    }));
+                        reason: "tab_violation",
+                    });
+                    try {
+                        const blob = new Blob([payload], {
+                            type: "application/json",
+                        });
+                        navigator.sendBeacon("/api/quiz/mark-stopped", blob);
+                    } catch (err) {
+                        // fallback keepalive fetch
+                        fetch("/api/quiz/mark-stopped", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: payload,
+                            keepalive: true,
+                        }).catch(() => {});
+                    }
                 }
 
-                // 🔁 lalu redirect
+                // nonaktifkan proteksi lalu redirect
+                window._quizNavigationProtected = false;
                 window.location.href = window.quizFinishUrl;
             }
-
         }
     });
 
-    // ✅ Nonaktifkan popup saat form dikirim (klik "Berikutnya")
+    // Saat form dikirim (submit native) → matikan proteksi lebih awal
     document.addEventListener("submit", (e) => {
         if (e.target && e.target.matches("form")) {
-            // Tambahkan delay kecil agar popup tidak sempat muncul di koneksi lambat
-            window.onbeforeunload = null;
+            window.quizDisableNavigationProtection();
             setTimeout(() => {
-                window.onbeforeunload = null;
+                window.quizDisableNavigationProtection();
             }, 100);
         }
     });

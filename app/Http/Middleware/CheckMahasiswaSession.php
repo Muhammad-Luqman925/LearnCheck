@@ -10,7 +10,7 @@ class CheckMahasiswaSession
     public function handle(Request $request, Closure $next)
     {
         if (!session()->has('mahasiswa_id')) {
-            return redirect()->route('guest.login')
+            return redirect()->route('login')
                 ->with('error', 'Silakan isi identitas terlebih dahulu.');
         }
 

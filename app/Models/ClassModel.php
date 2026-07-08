@@ -9,7 +9,7 @@ class ClassModel extends Model
 {
     use HasFactory;
 
-    protected $table = 'classes'; // wajib karena pakai nama model non-standar
+    protected $table = 'classes';
     protected $fillable = ['name', 'major_id'];
 
     public function major()

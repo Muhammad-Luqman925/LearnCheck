@@ -9,6 +9,7 @@ use App\Models\ClassModel;
 use App\Models\Quiz;
 use Leandrocfe\FilamentApexCharts\Widgets\ApexChartWidget;
 use Filament\Forms\Components\Select;
+use App\Models\User;
 
 class TopicDifficultyChart extends ApexChartWidget
 {
@@ -22,6 +23,21 @@ class TopicDifficultyChart extends ApexChartWidget
     protected function getFormSchema(): array
     {
         return [
+            Select::make('university')
+                ->label('Universitas')
+                ->options(function () {
+                    // Ambil list universitas langsung dari tabel User (lebih cepat & aman)
+                    return User::where('role', 'mahasiswa')
+                        ->whereNotNull('university')
+                        ->distinct()
+                        ->pluck('university', 'university') // key = value
+                        ->toArray();
+                })
+                ->placeholder('Semua Universitas')
+                ->searchable() // Biar enak dicari kalau banyak
+                ->reactive()
+                ->afterStateUpdated(fn() => $this->updateChart()),
+                
             Select::make('major_id')
                 ->label('Jurusan')
                 ->options(Major::pluck('name', 'id')->toArray())
@@ -68,9 +84,14 @@ class TopicDifficultyChart extends ApexChartWidget
         $major = $this->filterFormData['major_id'] ?? null;
         $class = $this->filterFormData['class_id'] ?? null;
         $quiz  = $this->filterFormData['quiz_id'] ?? null;
+        $university = $this->filterFormData['university'] ?? null;
 
-        $topics = Topic::with('questions.answers')->get()->map(function ($topic) use ($major, $class, $quiz) {
+        $topics = Topic::with('questions.answers')->get()->map(function ($topic) use ($university,$major, $class, $quiz) {
             $answers = QuizAnswer::query()
+                ->when($university, fn($q) =>
+                    $q->whereHas('session.user', fn($u) => $u->where('university', $university))
+                )
+
                 ->when($major, fn($q) =>
                     $q->whereHas('session.user', fn($u) => $u->where('major_id', $major))
                 )

@@ -15,7 +15,7 @@ class DashboardController extends Controller
         $user = User::find($userId);
 
         if (!$user) {
-            return redirect()->route('guest.login')
+            return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 

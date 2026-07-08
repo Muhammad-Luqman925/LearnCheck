@@ -12,7 +12,7 @@
             </p>
 
             <div class="flex flex-wrap gap-4">
-                <a href="{{ route('guest.login') }}" 
+                <a href="{{ route('login') }}" 
                    class="px-6 py-2 rounded-md bg-[#2A8E9E] text-white font-medium hover:bg-[#257C8A] transition">
                     Mulai Kuis
                 </a>

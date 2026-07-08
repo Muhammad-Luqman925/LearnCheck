@@ -33,13 +33,9 @@
             </a>
 
             {{-- Masuk --}}
-            <a href="{{ route('filament.admin.auth.login') }}" target="_blank"
-            class="@if(request()->routeIs('filament.admin.auth.login'))
-                        bg-[#2A8E9E] text-white px-3 py-1 rounded-md
-                    @else
-                        bg-[#2A8E9E] text-white px-3 py-1 rounded-md hover:bg-[#257C8A]
-                    @endif transition">
-                Masuk
+            <a href="{{ url('/dashboard/login') }}" target="_blank"
+               class="bg-[#2A8E9E] text-white px-3 py-1 rounded-md hover:bg-[#257C8A] transition">
+                Dosen
             </a>
         </nav>
 
@@ -81,7 +77,7 @@
             </a>
             <a href="{{ url('/admin/login') }}" 
                class="mt-2 px-4 py-2 text-center rounded-md bg-[#2A8E9E] text-white hover:bg-[#257C8A] transition">
-               Masuk
+               Dosen
             </a>
         </div>
     </div>

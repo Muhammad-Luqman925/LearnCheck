@@ -21,7 +21,7 @@ class KuisController extends Controller
     {
         $user = User::find(session('mahasiswa_id'));
         if (!$user) {
-            return redirect()->route('guest.login')
+            return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
@@ -53,29 +53,72 @@ class KuisController extends Controller
     }
 
     /**
+     * Verifikasi kode akses kuis sebelum mulai.
+     */
+    public function verifyCode(Request $request, Quiz $quiz)
+    {
+        $request->validate([
+            'access_code' => 'required|string',
+        ]);
+
+        if (!$quiz->is_active) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kuis tidak aktif.',
+            ]);
+        }
+
+        if ($quiz->access_code !== $request->access_code) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode kuis tidak valid.',
+            ]);
+        }
+
+        // Simpan tanda lolos verifikasi (session-based)
+        session(['quiz_access_' . $quiz->id => true]);
+
+        return response()->json([
+            'success' => true,
+            'redirect' => route('mahasiswa.kuis.mulai', $quiz->id),
+        ]);
+    }
+
+
+    /**
      * Mulai kuis → buat sesi baru.
      */
     public function start($quizId)
     {
         $user = User::find(session('mahasiswa_id'));
         if (!$user) {
-            return redirect()->route('guest.login')
+            return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
         $quiz = Quiz::with('topics')->findOrFail($quizId);
 
-                    // 🔹 Ambil urutan topik secara acak agar adaptif
-                    // Ambil semua ID topik
-            $topics = $quiz->topics()->pluck('topics.id')->toArray();
+        // 🔒 WAJIB lolos verifikasi kode
+        if (!session('quiz_access_' . $quiz->id)) {
+            return redirect()->route('mahasiswa.kuis')
+                ->with('error', 'Akses kuis tidak sah. Masukkan kode kuis terlebih dahulu.');
+        }
 
-            // 🔹 Acak urutan topik menggunakan random_int() (CSPRNG)
-            usort($topics, function () {
-                return random_int(-1, 1);
-            });
+        // ❗ Cegah bikin session ganda
+        $existingSession = QuizSession::where('user_id', $user->id)
+            ->where('quiz_id', $quiz->id)
+            ->whereNull('finished_at')
+            ->first();
 
-            // Simpan hasil acak
-            $topicOrder = array_values($topics);
+        if ($existingSession) {
+            return redirect()->route('mahasiswa.kuis.soal', $existingSession->id);
+        }
+
+        // 🔹 Ambil & acak topik
+        $topics = $quiz->topics()->pluck('topics.id')->toArray();
+
+        usort($topics, fn () => random_int(-1, 1));
+        $topicOrder = array_values($topics);
 
         // 🔹 Buat sesi baru
         $session = QuizSession::create([
@@ -83,14 +126,18 @@ class KuisController extends Controller
             'quiz_id' => $quiz->id,
             'started_at' => now(),
             'topic_order' => $topicOrder,
-            'end_time' => now()->addSeconds($quiz->duration),
+            'end_time' => now()->addSeconds((int) $quiz->duration),
             'current_topic_index' => 0,
             'current_level' => 'sedang',
             'extra_question' => false,
         ]);
 
+        // 🔒 Hapus token akses (sekali pakai)
+        session()->forget('quiz_access_' . $quiz->id);
+
         return redirect()->route('mahasiswa.kuis.soal', $session->id);
     }
+
 
     /**
      * Halaman pengerjaan kuis (menampilkan soal aktif).
@@ -99,7 +146,7 @@ class KuisController extends Controller
     {
         $user = User::find(session('mahasiswa_id'));
         if (!$user) {
-            return redirect()->route('guest.login')
+            return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
@@ -145,43 +192,47 @@ class KuisController extends Controller
      * Simpan jawaban mahasiswa dan lanjut ke soal berikutnya.
      */
     public function storeAnswer(Request $request, QuizSession $session)
-    {
-        $request->validate([
-            'question_id' => 'required|exists:questions,id',
-            'selected_answer' => 'required|string',
-            'selected_reason' => 'required|string',
-            'confidence_concept' => 'required|string',
-            'confidence_reason' => 'required|string',
-        ]);
+        {
+            $request->validate([
+                'question_id' => 'required|exists:questions,id',
+                'selected_answer' => 'required|string',
+                'selected_reason' => 'required|string',
+                'confidence_concept' => 'required|string',
+                'confidence_reason' => 'required|string',
+            ]);
 
-        $question = Question::findOrFail($request->question_id);
+            $question = Question::findOrFail($request->question_id);
 
-        // 🔹 Bandingkan dengan kunci jawaban
-        $answerCorrect = trim($request->selected_answer) === trim($question->correct_answer_text);
-        $reasonCorrect = trim($request->selected_reason) === trim($question->correct_reason_text);
+            // Bandingkan dengan kunci jawaban
+            $answerCorrect = trim($request->selected_answer) === trim($question->correct_answer_text);
+            $reasonCorrect = trim($request->selected_reason) === trim($question->correct_reason_text);
 
-        // 🔹 Simpan jawaban
-        $answer = QuizAnswer::create([
-            'quiz_session_id' => $session->id,
-            'question_id' => $question->id,
-            'selected_answer' => $request->selected_answer,
-            'selected_reason' => $request->selected_reason,
-            'confidence_concept' => $request->confidence_concept,
-            'confidence_reason' => $request->confidence_reason,
-            'is_correct_answer' => $answerCorrect,
-            'is_correct_reason' => $reasonCorrect,
-        ]);
+            // Simpan jawaban (Data ini akan dibaca oleh AdaptiveEngine)
+            $answer = QuizAnswer::create([
+                'quiz_session_id' => $session->id,
+                'question_id' => $question->id,
+                'selected_answer' => $request->selected_answer,
+                'selected_reason' => $request->selected_reason,
+                'confidence_concept' => $request->confidence_concept, // Tier 2
+                'confidence_reason' => $request->confidence_reason,   // Tier 4
+                'is_correct_answer' => $answerCorrect,               // Tier 1 result
+                'is_correct_reason' => $reasonCorrect,               // Tier 3 result
+            ]);
 
-        $session->refresh();
-        $nextQuestion = AdaptiveEngine::evaluateNextStep($session, $answer);
+            // Refresh session untuk memastikan state terbaru (level, dll) terbaca
+            $session->refresh();
 
-        if (!$nextQuestion) {
-            return redirect()->route('mahasiswa.kuis.selesai', $session->id)
-                ->with('success', 'Kuis selesai! Semua topik telah dikerjakan.');
+            // Jalankan Engine Adaptif
+            $nextQuestion = AdaptiveEngine::evaluateNextStep($session, $answer);
+
+            if (!$nextQuestion) {
+                // Jika null, berarti semua topik sudah stabil/selesai sesuai jurnal
+                return redirect()->route('mahasiswa.kuis.selesai', $session->id)
+                    ->with('success', 'Kuis selesai! Diagnosis telah berhasil disusun.');
+            }
+
+            return redirect()->route('mahasiswa.kuis.soal', $session->id);
         }
-
-        return redirect()->route('mahasiswa.kuis.soal', $session->id);
-    }
 
     /**
      * Halaman ringkasan setelah kuis selesai.

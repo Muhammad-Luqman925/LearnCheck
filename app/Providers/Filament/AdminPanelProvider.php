@@ -19,7 +19,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Illuminate\Support\HtmlString;
 use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
- 
+use Illuminate\Support\Facades\Auth;
+use App\Filament\Pages\Auth\Login;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -28,8 +29,9 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
-            ->login()
+            ->path('dashboard')
+            ->login(Login::class)
+             ->authGuard('web')
             ->brandName(new HtmlString('<span style="font-size: 0.875rem; font-weight: 700;">LearnCheck</span>'))
             ->favicon(asset('images/logo.svg'))
             ->colors([
@@ -63,5 +65,7 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+
+            
     }
 }

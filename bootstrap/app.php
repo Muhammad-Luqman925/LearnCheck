@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 'check.mahasiswa' => \App\Http\Middleware\CheckMahasiswaSession::class,
                 'check.quiz.timer' => \App\Http\Middleware\CheckQuizTimer::class,
                 'check.active.session' => \App\Http\Middleware\CheckActiveQuizSession::class,
+                'auth.sanctum' => \App\Http\Middleware\AuthSanctumMiddleware::class,
+
 
             ]);
 

@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /mahasiswa/
+Disallow: /dosen/
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard/login
+Allow: /

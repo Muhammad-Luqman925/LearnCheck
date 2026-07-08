@@ -13,7 +13,7 @@
             <div class="flex space-x-6 text-sm text-gray-700">
                 <a href="{{ route('guest.home') }}" class="hover:text-[#2A8E9E]">Beranda</a>
                 <a href="{{ route('guest.about') }}" class="hover:text-[#2A8E9E]">Tentang</a>
-                <a href="{{ route('guest.login') }}" class="hover:text-[#2A8E9E]">Masuk kuis </a>
+                <a href="{{ route('login') }}" class="hover:text-[#2A8E9E]">Masuk kuis </a>
             </div>
         </div>
     </div>

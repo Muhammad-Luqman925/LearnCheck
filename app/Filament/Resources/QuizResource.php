@@ -9,6 +9,7 @@ use Filament\Tables;
 use Filament\Resources\Resource;
 use Filament\Forms\Form;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class QuizResource extends Resource
 {
@@ -68,6 +69,17 @@ class QuizResource extends Resource
                         Forms\Components\Toggle::make('is_active')
                             ->label('Aktifkan Kuis Ini?')
                             ->default(false),
+
+                        Forms\Components\TextInput::make('access_code')
+                            ->label('Kode Kuis')
+                            ->helperText('Kosongkan jika ingin kode dibuat otomatis oleh sistem')
+                            ->maxLength(20)
+                            ->nullable()
+                            ->unique(ignoreRecord: true)
+                            ->dehydrateStateUsing(function ($state) {
+                                return $state ?: strtoupper(Str::random(6));
+                            }),
+
                     ]),
 
                 Forms\Components\Section::make('Pilih Topik')
@@ -92,6 +104,15 @@ class QuizResource extends Resource
                     ->label('Judul Kuis')
                     ->searchable()
                     ->sortable(),
+                
+                Tables\Columns\TextColumn::make('access_code')
+                ->label('Kode Kuis')
+                ->copyable() // 🔥 bisa klik-copy
+                ->badge()
+                ->color('warning')
+                ->sortable()
+                ->searchable(),
+
 
                 Tables\Columns\TextColumn::make('duration')
                     ->label('Durasi')

@@ -30,6 +30,7 @@
             </a>
 
 
+
             {{-- Tombol keluar --}}
             <form method="POST" action="{{ route("guest.logout") }}">
                 @csrf
@@ -73,6 +74,7 @@
                Hasil
             </a>
 
+            
             <form method="POST" action="{{ route('guest.logout') }}">
                 @csrf
                 <button type="submit"

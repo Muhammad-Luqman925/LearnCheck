@@ -6,11 +6,22 @@
         <h2 class="text-2xl font-semibold text-gray-800">
           Hasil – {{ $session->quiz->title }}
         </h2>
-        <p class="text-sm text-gray-600 mt-1">
-          Nama: <span class="font-medium text-gray-800">{{ $user->name }}</span> ·
-          Tanggal: {{ $session->created_at->format('d M Y') }}
-        </p>
-      </div>
+          <div class="text-sm text-gray-600 mt-1">
+              {{-- Baris 1: Identitas Dasar --}}
+              <div class="mb-1">
+                  Nama: <span class="font-medium text-gray-800">{{ $user->name }}</span> · 
+                  NIM / NISN: <span class="font-medium text-gray-800">{{ $user->nim }}</span> · 
+                  Institusi Pendidikan: <span class="font-medium text-gray-800">{{ $user->university ?? '-' }}</span>
+              </div>
+
+              {{-- Baris 2: Akademik & Tanggal (Pindah ke bawah) --}}
+              <div>
+                  Bidang Studi: <span class="font-medium text-gray-800">{{ $user->major->name ?? '-' }}</span> · 
+                  Kelas: <span class="font-medium text-gray-800">{{ $user->class->name ?? '-' }}</span> · 
+                  Tanggal: {{ $session->created_at->format('d M Y') }}
+              </div>
+            </div>
+          </div>
     </div>
 
     <hr class="my-5">

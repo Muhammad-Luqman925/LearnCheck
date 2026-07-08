@@ -37,10 +37,6 @@
     <h3 class="text-lg font-semibold text-gray-800">{{ $user->name ?? 'Mahasiswa' }}</h3>
     <p class="text-gray-600 text-sm">{{ $user->nim ?? '-' }}</p>
 
-    <span class="inline-block mt-2 px-3 py-1 border border-[#2A8E9E] text-[#2A8E9E] text-sm rounded-full">
-        Mahasiswa
-    </span>
-
     <hr class="my-4">
 
     {{-- Detail Universitas --}}
@@ -48,15 +44,15 @@
         <div>
             <div class="flex items-center gap-2 text-[#2A8E9E] font-medium">
                 <img src="{{ asset('images/university.svg') }}" alt="icon" class="w-4 h-4">
-                <span>Universitas</span>
+                <span>Institusi Pendidikan</span>
             </div>
-            <p class="ml-6 text-gray-800">Universitas Mulawarman</p>
+            <p class="ml-6 text-gray-800">{{ $user->university ?? '-' }}</p>
         </div>
 
         <div>
             <div class="flex items-center gap-2 text-[#2A8E9E] font-medium">
                 <img src="{{ asset('images/major.svg') }}" alt="icon" class="w-4 h-4">
-                <span>Jurusan</span>
+                <span>Bidang Studi</span>
             </div>
             <p class="ml-6 text-gray-800">{{ $user->major->name ?? '-' }}</p>
         </div>
@@ -66,14 +62,6 @@
                 <span>Kelas</span>
             </div>
             <p class="ml-6 text-gray-800">{{ $user->class->name ?? '-' }}</p>
-        </div>
-
-        <div>
-            <div class="flex items-center gap-2 text-[#2A8E9E] font-medium">
-                <img src="{{ asset('images/lecturer.svg') }}" alt="icon" class="w-4 h-4">
-                <span>Dosen</span>
-            </div>
-            <p class="ml-6 text-gray-800">Dr. Riskan Qadar M.Si</p>
         </div>
     </div>
 </div>

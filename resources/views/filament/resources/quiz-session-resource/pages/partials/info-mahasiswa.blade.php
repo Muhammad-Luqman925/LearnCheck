@@ -3,12 +3,13 @@
         Hasil – {{ $record->quiz->title ?? 'Kuis' }}
     </h2>
 
-    <p class="text-sm text-gray-500 mb-4">
-        Nama: <strong>{{ $record->user->name }}</strong> · 
-        NIM: {{ $record->user->nim }} · 
-        Jurusan: {{ $record->user->jurusan }} <br>
-        Tanggal: {{ $record->created_at->format('d M Y') }}
-    </p>
+        <p class="text-sm text-gray-500 mb-4">
+            Nama: <strong>{{ $record->user->name }}</strong> · 
+            NIM: {{ $record->user->nim ?? '-' }} · 
+            Program Studi: {{ $record->user->major->name ?? $record->user->jurusan ?? '-' }} · 
+            Kelas: {{ $record->user->class->name ?? '-' }} <br>
+            Tanggal: {{ $record->created_at->format('d M Y') }}
+        </p>
 
     @php
         $benar = $record->answers()->where('is_correct_answer', true)

@@ -1,5 +1,6 @@
 <section class="max-w-6xl mx-auto mt-10 bg-white shadow rounded-lg p-6"
-         x-data="{ openModal: false, selectedQuiz: null, selectedDuration: null, isLoading: false }">
+         x-data="{ openModal: false, selectedQuiz: null, selectedDuration: null, isLoading: false,accessCode: '',
+        errorMessage: '' }">
 
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left border-collapse">
@@ -108,6 +109,23 @@
                     <p><strong>Durasi pengerjaan:</strong> <span x-text="(selectedDuration / 60) + ' menit'"></span></p>
                     <p class="text-sm text-gray-500 mt-1">Pastikan Anda siap sebelum memulai, waktu akan berjalan otomatis.</p>
                 </div>
+                {{-- ✅ Input Kode Kuis --}}
+                <div class="pt-4 border-t mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Kode Kuis
+                    </label>
+
+                    <input
+                        type="text"
+                        x-model="accessCode"
+                        placeholder="Masukkan kode kuis"
+                        class="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-[#2A8E9E] focus:outline-none"
+                    >
+
+                    <template x-if="errorMessage">
+                        <p class="text-red-600 text-sm mt-1" x-text="errorMessage"></p>
+                    </template>
+                </div>
 
                 <div class="pt-3 border-t mt-4">
                     <p class="font-semibold">Tips:</p>
@@ -129,14 +147,37 @@
                 <button 
                     @click="
                         isLoading = true;
-                        setTimeout(() => {
-                            window.location.href = '/mahasiswa/kuis/' + selectedQuiz + '/mulai';
-                        }, 800);
+                        errorMessage = '';
+
+                        fetch(`/mahasiswa/kuis/${selectedQuiz}/verifikasi-kode`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                            },
+                            body: JSON.stringify({
+                                access_code: accessCode
+                            })
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (!data.success) {
+                                errorMessage = data.message;
+                                isLoading = false;
+                            } else {
+                                window.location.href = data.redirect;
+                            }
+                        })
+                        .catch(() => {
+                            errorMessage = 'Terjadi kesalahan sistem';
+                            isLoading = false;
+                        });
                     "
                     :disabled="isLoading"
-                    class="flex items-center justify-center gap-2 px-5 py-2 rounded-md font-medium text-white transition-all"
-                    :class="isLoading ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#2A8E9E] hover:bg-[#237a88]'"
+                    class="flex items-center justify-center gap-2 px-5 py-2 rounded-md font-medium text-white"
+                    :class="isLoading ? 'bg-gray-400' : 'bg-[#2A8E9E] hover:bg-[#237a88]'"
                 >
+
                     <template x-if="!isLoading">
                         <span>Mulai Kuis</span>
                     </template>

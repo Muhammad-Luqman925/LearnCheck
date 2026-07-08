@@ -7,7 +7,10 @@
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/png">
 
     {{-- 🔗 Asset utama --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 
+    'resources/js/app.js',
+    
+    ])
     <script src="//unpkg.com/alpinejs" defer></script>
 
     @if (request()->routeIs('mahasiswa.kuis.soal'))

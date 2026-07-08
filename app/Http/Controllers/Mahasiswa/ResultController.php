@@ -42,17 +42,24 @@ class ResultController extends Controller
     /**
      * 🔹 Halaman detail hasil satu kuis + analisis 4-tier
      */
-    public function show(QuizSession $session)
-    {
-        $userId = session('mahasiswa_id');
-        if ($session->user_id !== $userId) abort(403, 'Akses ditolak.');
+public function show(QuizSession $session)
+{
+    $userId = session('mahasiswa_id') ?? auth()->id();
+    $authUser = auth()->user();
 
-        $user = User::find($userId);
+    // ✅ Mahasiswa hanya boleh lihat hasil miliknya sendiri
+    if ((int)$session->user_id !== (int)$userId) {
+        if (!$authUser || !in_array($authUser->role, ['admin', 'dosen'])) {
+            abort(403, 'Akses ditolak.');
+        }
+    }
 
-        // 🔹 Ambil semua jawaban
-        $answers = $session->answers()
-            ->with(['question' => fn($q) => $q->withTrashed()->with(['topic' => fn($t) => $t->withTrashed()])])
-            ->get();
+    $user = $authUser ?? User::find($userId);
+
+    // 🔹 Ambil semua jawaban
+    $answers = $session->answers()
+        ->with(['question' => fn($q) => $q->withTrashed()->with(['topic' => fn($t) => $t->withTrashed()])])
+        ->get();
 
         // 🔹 Diagnostik per topik (jika sudah disimpan)
         $diagnostics = $session->diagnostics()
@@ -117,7 +124,49 @@ class ResultController extends Controller
                 $ans->score_color = 'red';
             }
         }
+        // ==========================================
+        // 🔥 BARU DITAMBAHKAN: LOGIKA RATA-RATA SKOR
+        // ==========================================
+        
+        // 1. Hitung Total Poin dari seluruh soal yang sudah diberi nilai di loop atas
+        $totalScore = $answers->sum('score_value'); 
 
+        // 2. Hitung Rata-rata (Mean Score)
+        $averageScore = $jumlahSoal > 0 ? round($totalScore / $jumlahSoal, 2) : 0;
+
+        // 3. Tentukan Keputusan Akhir (Berdasarkan Tabel)
+        $finalResult = [];
+        
+        if ($averageScore >= 2.5) {
+            $finalResult = [
+                'status' => 'Paham Benar (Master)',
+                'color'  => 'success', // Hijau
+                'desc'   => 'Luar biasa! Jawaban dan alasan kamu konsisten dengan keyakinan tinggi.'
+            ];
+        } elseif ($averageScore >= 1.5) {
+            $finalResult = [
+                'status' => 'Parsial / Transisi',
+                'color'  => 'warning', // Kuning
+                'desc'   => 'Kamu sudah cukup paham, tapi kadang jawabanmu benar dengan alasan yang kurang tepat.'
+            ];
+        } elseif ($averageScore >= 0.5) {
+            $finalResult = [
+                'status' => 'Miskonsepsi Lemah',
+                'color'  => 'orange', // Oranye (pastikan di CSS ada class text-orange atau warning-dark)
+                'desc'   => 'Terdeteksi banyak keraguan. Kamu sering salah konsep tapi menyadarinya (tidak yakin).'
+            ];
+        } else {
+            // 0.0 - 0.4
+            $finalResult = [
+                'status' => 'Miskonsepsi Kuat',
+                'color'  => 'danger', // Merah
+                'desc'   => 'Bahaya! Kamu memegang konsep yang salah dengan keyakinan tinggi. Perlu remediasi segera.'
+            ];
+        }
+
+        // ==========================================
+        // END BARU DITAMBAHKAN
+        // ==========================================
         // 📚 Ringkasan per topik (2–3 soal / topik)
         $topicResults = [];
         foreach ($session->quiz->topics as $topic) {
@@ -161,6 +210,18 @@ class ResultController extends Controller
             ];
         });
 
+        $topicAccumulatedScores = $answers->groupBy('question.topic.name')
+    ->map(function ($answersPerTopic, $topicName) {
+        
+        // Cuma butuh total skor akumulasi (Skor 0-3)
+        $totalScore = $answersPerTopic->sum('score_value');
+        
+        return [
+            'Nama_Topik' => $topicName,
+            'Skor_Akumulasi' => $totalScore, // 👈 Cuma ini yang kita butuhkan!
+        ];
+    })->values();
+
         // ✅ Simpan total soal real-time
 // 🔹 Hitung total soal langsung dari relasi
     $jumlahSoal = $answers->count();
@@ -176,7 +237,10 @@ class ResultController extends Controller
             'patternCounts',
             'diagnostics',
             'topicResults',
-            'topicProgress'
+            'topicProgress',
+            'averageScore',  // <--- TAMBAHKAN INI (JANGAN LUPA KOMA)
+            'finalResult',
+            'topicAccumulatedScores'
         ));
     }
 
@@ -185,11 +249,16 @@ class ResultController extends Controller
      */
 public function exportPdf(QuizSession $session)
 {
-    $userId = session('mahasiswa_id');
-    if ($session->user_id !== $userId) abort(403, 'Akses ditolak.');
+    $userId = session('mahasiswa_id') ?? auth()->id();
+    $authUser = auth()->user();
 
-    $user = User::find($userId);
+    if ((int)$session->user_id !== (int)$userId) {
+        if (!$authUser || !in_array($authUser->role, ['admin', 'dosen'])) {
+            abort(403, 'Akses ditolak.');
+        }
+    }
 
+    $user = $authUser ?? User::find($userId);
     // 🔹 Ambil jawaban beserta topik
     $answers = $session->answers()->with('question.topic')->get();
 

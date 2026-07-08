@@ -6,14 +6,19 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-class User extends Authenticatable implements MustVerifyEmail
+// TAMBAHAN 2 (di implements)
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'name',
         'nim',
+        'university',
         'jurusan',
         'email',
         'password',
@@ -53,12 +58,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return in_array($this->role, ['dosen', 'admin']);
     }
-        public function major()
-        {
-            return $this->belongsTo(Major::class, 'major_id');
-        }
-        public function class()
-        {
-            return $this->belongsTo(ClassModel::class, 'class_id');
-        }
-        }
+    public function major()
+    {
+        return $this->belongsTo(Major::class, 'major_id');
+    }
+    public function class()
+    {
+        return $this->belongsTo(ClassModel::class, 'class_id');
+    }
+
+    // TAMBAHAN 3 (FUNGSI BARU)
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isAdmin() || $this->isDosen();
+    }
+}

@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
-
+        
         // Dosen contoh
         User::updateOrCreate(
             ['email' => 'riskan-qadar@gmail.com'],
