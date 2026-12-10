@@ -49,17 +49,14 @@ class ForgotPasswordController extends Controller
             return $genericResponse;
         }
 
-        // Generate token plaintext (akan dikirim lewat email)
-        // NOTE: kamu juga bisa hash(token) sebelum disimpan untuk keamanan ekstra.
+        // Generate token plaintext (dikirim lewat email) dan simpan versi hash di DB
         $token = Str::random(64);
 
-        // (Opsional) Batasi jumlah token aktif: hapus token lama untuk email ini
         DB::table('password_resets')->where('email', $user->email)->delete();
 
-        // Simpan token di tabel password_resets (Laravel default structure)
         DB::table('password_resets')->insert([
             'email' => $user->email,
-            'token' => $token,
+            'token' => \Illuminate\Support\Facades\Hash::make($token),
             'created_at' => now(),
         ]);
 

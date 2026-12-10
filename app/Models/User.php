@@ -2,16 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 
-// TAMBAHAN 2 (di implements)
-class User extends Authenticatable implements MustVerifyEmail, FilamentUser
+class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -19,7 +15,6 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
         'name',
         'nim',
         'university',
-        'jurusan',
         'email',
         'password',
         'role',
@@ -43,33 +38,34 @@ class User extends Authenticatable implements MustVerifyEmail, FilamentUser
         return $this->hasMany(QuizSession::class);
     }
 
-    public function diagnostics()
-    {
-        return $this->hasMany(Diagnostic::class);
-    }
-
     // --- helper role ---
-    public function isAdmin(): bool { return $this->role === 'admin'; }
-    public function isDosen(): bool { return $this->role === 'dosen'; }
-    public function isMahasiswa(): bool { return $this->role === 'mahasiswa'; }
-
-    // --- helper untuk validasi login ---
-    public function requiresPassword(): bool
+    public function isAdmin(): bool
     {
-        return in_array($this->role, ['dosen', 'admin']);
+        return $this->role === 'admin';
     }
+
+    public function isDosen(): bool
+    {
+        return $this->role === 'dosen';
+    }
+
+    public function isMahasiswa(): bool
+    {
+        return $this->role === 'mahasiswa';
+    }
+
+    public function canAccessDosenPanel(): bool
+    {
+        return $this->isAdmin() || $this->isDosen();
+    }
+
     public function major()
     {
         return $this->belongsTo(Major::class, 'major_id');
     }
+
     public function class()
     {
         return $this->belongsTo(ClassModel::class, 'class_id');
-    }
-
-    // TAMBAHAN 3 (FUNGSI BARU)
-    public function canAccessPanel(Panel $panel): bool
-    {
-        return $this->isAdmin() || $this->isDosen();
     }
 }

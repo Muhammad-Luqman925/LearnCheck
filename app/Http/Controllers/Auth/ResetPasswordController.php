@@ -52,10 +52,9 @@ class ResetPasswordController extends Controller
         // CARI TOKEN PADA TABEL password_resets
         $resetRecord = DB::table('password_resets')
             ->where('email', $user->email)
-            ->where('token', $request->token)
             ->first();
 
-        if (!$resetRecord) {
+        if (! $resetRecord || ! Hash::check($request->token, $resetRecord->token)) {
             return back()->withErrors(['token' => 'Token reset tidak valid.']);
         }
 

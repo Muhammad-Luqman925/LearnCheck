@@ -1,0 +1,116 @@
+name: CD — Deploy to Rumahweb cPanel (Main Domain FTPS)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test-before-deploy:
+    name: Verify Tests & Build
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Build & Deploy via FTPS
+    needs: test-before-deploy
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Check FTPS deployment secrets
+        id: check-secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "configured=false" >> $GITHUB_OUTPUT
+            echo "::notice::FTPS secrets (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) belum diatur. Lihat .github/CICD_SETUP.md."
+          else
+            echo "configured=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout repository
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_mysql, gd, zip, xml, ctype, fileinfo
+          coverage: none
+
+      - name: Setup Node.js 22
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install production PHP dependencies
+        if: steps.check-secrets.outputs.configured == 'true'
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Build production frontend assets
+        if: steps.check-secrets.outputs.configured == 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare cPanel public entry & clean local caches
+        if: steps.check-secrets.outputs.configured == 'true'
+        run: |
+          rm -f bootstrap/cache/*.php
+          cp deploy/cpanel/index.php public/index.php
+
+      - name: Sync Laravel core to /learncheck/ via FTPS
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_APP_DIR || '/learncheck/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/deploy/**
+            **/public/**
+            **/node_modules/**
+            **/tests/**
+            **/.env
+            **/.env.*
+            **/storage/logs/**
+            **/storage/framework/sessions/**
+            **/storage/framework/views/**
+            **/storage/framework/cache/data/**
+            **/storage/app/public/**
+            **/phpunit.xml
+            **/README.md
+
+      - name: Sync public assets to /public_html/ via FTPS
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./public/
+          server-dir: ${{ secrets.FTP_PUBLIC_DIR || '/public_html/' }}
+          exclude: |
+            **/storage/**
+            **/.well-known/**
+            **/cgi-bin/**

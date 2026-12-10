@@ -126,10 +126,9 @@ document.addEventListener("DOMContentLoaded", () => {
                         const blob = new Blob([payload], {
                             type: "application/json",
                         });
-                        navigator.sendBeacon("/api/quiz/mark-stopped", blob);
+                        navigator.sendBeacon("/mahasiswa/kuis/mark-closed", blob);
                     } catch (err) {
-                        // fallback keepalive fetch
-                        fetch("/api/quiz/mark-stopped", {
+                        fetch("/mahasiswa/kuis/mark-closed", {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: payload,

@@ -34,9 +34,9 @@ class CheckQuizTimer
             }
 
             // 🔹 (Fallback) jika end_time kosong tapi ada durasi quiz
-            if (!$session->end_time && $session->quiz && $session->quiz->duration) {
-                $duration = $session->quiz->duration;
-                $elapsed = now()->diffInSeconds($session->started_at);
+            if (! $session->end_time && $session->quiz && $session->quiz->duration && $session->started_at) {
+                $duration = (int) $session->quiz->duration;
+                $elapsed = $session->started_at->diffInSeconds(now());
 
                 if ($elapsed >= $duration) {
                     $session->update(['finished_at' => now()]);

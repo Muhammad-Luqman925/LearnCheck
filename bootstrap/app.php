@@ -11,20 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
         ->withMiddleware(function (Middleware $middleware): void {
-            // 🔹 Middleware alias (punyamu tetap dipertahankan)
             $middleware->alias([
-                'check.mahasiswa' => \App\Http\Middleware\CheckMahasiswaSession::class,
                 'check.quiz.timer' => \App\Http\Middleware\CheckQuizTimer::class,
                 'check.active.session' => \App\Http\Middleware\CheckActiveQuizSession::class,
                 'auth.sanctum' => \App\Http\Middleware\AuthSanctumMiddleware::class,
-
-
+                'auth.dosen' => \App\Http\Middleware\EnsureDosenAuthenticated::class,
             ]);
 
             // ✅ kecualikan endpoint beacon dari CSRF
-                $middleware->validateCsrfTokens(except: [
-                    '/mahasiswa/kuis/mark-closed',
-                
+            $middleware->validateCsrfTokens(except: [
+                '/mahasiswa/kuis/mark-closed',
             ]);
         })
 
