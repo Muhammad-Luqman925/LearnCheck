@@ -1,4 +1,4 @@
-name: CD — Deploy to Rumahweb cPanel (Main Domain FTPS)
+name: CD — Deploy to Rumahweb cPanel (Fast FTPS)
 
 on:
   push:
@@ -15,7 +15,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   deploy:
-    name: Build & Deploy via FTPS
+    name: Build & Deploy via Fast FTPS
     needs: test-before-deploy
     runs-on: ubuntu-latest
     environment: production
@@ -54,9 +54,11 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install production PHP dependencies
+      - name: Install production PHP dependencies & package vendor.zip
         if: steps.check-secrets.outputs.configured == 'true'
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+          zip -rq vendor.zip vendor
 
       - name: Build production frontend assets
         if: steps.check-secrets.outputs.configured == 'true'
@@ -70,7 +72,7 @@ jobs:
           rm -f bootstrap/cache/*.php
           cp deploy/cpanel/index.php public/index.php
 
-      - name: Sync Laravel core to /learncheck/ via FTPS
+      - name: Sync Laravel core + vendor.zip to /learncheck/ via FTPS
         if: steps.check-secrets.outputs.configured == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -87,6 +89,7 @@ jobs:
             **/.github/**
             **/deploy/**
             **/public/**
+            **/vendor/**
             **/node_modules/**
             **/tests/**
             **/.env
@@ -99,7 +102,7 @@ jobs:
             **/phpunit.xml
             **/README.md
 
-      - name: Sync public assets to /public_html/ via FTPS
+      - name: Sync public assets to public_html via FTPS
         if: steps.check-secrets.outputs.configured == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
