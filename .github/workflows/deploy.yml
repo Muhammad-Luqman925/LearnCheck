@@ -72,48 +72,51 @@ jobs:
           rm -f bootstrap/cache/*.php
           cp deploy/cpanel/index.php public/index.php
 
-      - name: Sync Laravel core + vendor.zip to /learncheck/ via FTPS
+      - name: Install lftp
         if: steps.check-secrets.outputs.configured == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./
-          server-dir: ${{ secrets.FTP_APP_DIR || '/learncheck/' }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            **/deploy/**
-            **/public/**
-            **/vendor/**
-            **/node_modules/**
-            **/tests/**
-            **/.env
-            **/.env.*
-            **/storage/logs/**
-            **/storage/framework/sessions/**
-            **/storage/framework/views/**
-            **/storage/framework/cache/data/**
-            **/storage/app/public/**
-            **/phpunit.xml
-            **/README.md
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      - name: Sync public assets to public_html via FTPS
+      - name: Sync Laravel core + vendor.zip & public assets via lftp
         if: steps.check-secrets.outputs.configured == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./public/
-          server-dir: ${{ secrets.FTP_PUBLIC_DIR || '/public_html/' }}
-          exclude: |
-            **/storage/**
-            **/.well-known/**
-            **/cgi-bin/**
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_APP_DIR: ${{ secrets.FTP_APP_DIR || '/learncheck/' }}
+          FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR || '/public_html/' }}
+        run: |
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          set ftp:ssl-allow true
+          set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 3
+          set net:reconnect-interval-base 5
+
+          mirror --reverse --only-newer --parallel=4 --verbose \
+            --exclude-glob .git* \
+            --exclude-glob .github/ \
+            --exclude-glob deploy/ \
+            --exclude-glob public/ \
+            --exclude-glob vendor/ \
+            --exclude-glob node_modules/ \
+            --exclude-glob tests/ \
+            --exclude-glob .env \
+            --exclude-glob .env.* \
+            --exclude-glob storage/logs/ \
+            --exclude-glob storage/framework/sessions/ \
+            --exclude-glob storage/framework/views/ \
+            --exclude-glob storage/framework/cache/data/ \
+            --exclude-glob storage/app/public/ \
+            --exclude-glob phpunit.xml \
+            --exclude-glob README.md \
+            ./ "$FTP_APP_DIR"
+
+          mirror --reverse --only-newer --parallel=4 --verbose \
+            --exclude-glob storage \
+            --exclude-glob storage/ \
+            --exclude-glob .well-known/ \
+            --exclude-glob cgi-bin/ \
+            ./public/ "$FTP_PUBLIC_DIR"
+
+          quit
+          EOF
