@@ -99,27 +99,37 @@ class QuestionController extends Controller
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
         ]);
 
-        $file = $request->file('file');
-        $headings = (new HeadingRowImport)->toArray($file->getRealPath())[0][0] ?? [];
-        $headings = array_map(fn ($h) => strtolower(trim((string) $h)), $headings);
+        try {
+            $file = $request->file('file');
+            $headings = (new HeadingRowImport)->toArray($file)[0][0] ?? [];
+            $headings = array_map(fn ($h) => strtolower(trim((string) $h)), $headings);
 
-        $expected = [
-            'topik', 'kode_soal', 'difficulty', 'pertanyaan',
-            'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'jawaban_benar',
-            'alasan_a', 'alasan_b', 'alasan_c', 'alasan_d', 'alasan_benar',
-        ];
+            $expected = [
+                'topik', 'kode_soal', 'difficulty', 'pertanyaan',
+                'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'jawaban_benar',
+                'alasan_a', 'alasan_b', 'alasan_c', 'alasan_d', 'alasan_benar',
+            ];
 
-        $missing = array_diff($expected, $headings);
-        if (! empty($missing)) {
+            $missing = array_diff($expected, $headings);
+            if (! empty($missing)) {
+                return back()->withErrors([
+                    'file' => 'Kolom Excel tidak sesuai. Kolom yang kurang: ' . implode(', ', $missing),
+                ]);
+            }
+
+            Excel::import(new QuestionsImport, $file);
+
+            return redirect()->route('dosen.questions.index')
+                ->with('success', 'Soal dari file Excel berhasil diimpor.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Import soal Excel gagal: ' . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+
             return back()->withErrors([
-                'file' => 'Kolom Excel tidak sesuai. Kolom yang kurang: ' . implode(', ', $missing),
+                'file' => 'Gagal mengimpor file Excel: ' . $e->getMessage(),
             ]);
         }
-
-        Excel::import(new QuestionsImport, $file);
-
-        return redirect()->route('dosen.questions.index')
-            ->with('success', 'Soal dari file Excel berhasil diimpor.');
     }
 
     public function downloadSample()
