@@ -14,22 +14,42 @@ use Illuminate\Support\Facades\Log;
 
 class KuisController extends Controller
 {
+    private function authorizeSession(QuizSession $session): User
+    {
+        $user = auth()->user() ?? User::find(session('mahasiswa_id'));
+
+        if (! $user) {
+            abort(403, 'Silakan login terlebih dahulu.');
+        }
+
+        if ((int) $session->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki akses ke sesi kuis ini.');
+        }
+
+        return $user;
+    }
+
     /**
      * Halaman daftar kuis mahasiswa.
      */
     public function index()
     {
-        $user = User::find(session('mahasiswa_id'));
-        if (!$user) {
+        $user = auth()->user() ?? User::find(session('mahasiswa_id'));
+        if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
         $quizzes = Quiz::where('is_active', true)->get();
-        $sessions = QuizSession::where('user_id', $user->id)->get()->keyBy('quiz_id');
+        $sessions = QuizSession::where('user_id', $user->id)
+            ->orderByDesc('created_at')
+            ->get()
+            ->unique('quiz_id')
+            ->keyBy('quiz_id');
 
         $daftarKuis = $quizzes->map(function ($quiz) use ($sessions) {
             $session = $sessions->get($quiz->id);
+
             return [
                 'id' => $quiz->id,
                 'judul' => $quiz->title,
@@ -40,12 +60,11 @@ class KuisController extends Controller
                         ? 'Sudah Dikerjakan'
                         : ($session->stopped_by === 'browser_close' ? 'Terhenti' : 'Sedang Dikerjakan'))
                     : 'Belum Dikerjakan',
-
                 'warna' => $session ? 'green' : 'red',
                 'aksi' => $session ? 'Selesai' : 'Mulai Kuis',
-                        'stopped_by' => $session?->stopped_by,
-            'session_id' => $session?->id,
-            'session' => $session,
+                'stopped_by' => $session?->stopped_by,
+                'session_id' => $session?->id,
+                'session' => $session,
             ];
         });
 
@@ -61,7 +80,7 @@ class KuisController extends Controller
             'access_code' => 'required|string',
         ]);
 
-        if (!$quiz->is_active) {
+        if (! $quiz->is_active) {
             return response()->json([
                 'success' => false,
                 'message' => 'Kuis tidak aktif.',
@@ -75,7 +94,6 @@ class KuisController extends Controller
             ]);
         }
 
-        // Simpan tanda lolos verifikasi (session-based)
         session(['quiz_access_' . $quiz->id => true]);
 
         return response()->json([
@@ -84,43 +102,50 @@ class KuisController extends Controller
         ]);
     }
 
-
     /**
      * Mulai kuis → buat sesi baru.
      */
     public function start($quizId)
     {
-        $user = User::find(session('mahasiswa_id'));
-        if (!$user) {
+        $user = auth()->user() ?? User::find(session('mahasiswa_id'));
+        if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
         $quiz = Quiz::with('topics')->findOrFail($quizId);
 
+        if (! $quiz->is_active) {
+            return redirect()->route('mahasiswa.kuis')
+                ->with('error', 'Kuis sedang tidak aktif.');
+        }
+
         // 🔒 WAJIB lolos verifikasi kode
-        if (!session('quiz_access_' . $quiz->id)) {
+        if (! session('quiz_access_' . $quiz->id)) {
             return redirect()->route('mahasiswa.kuis')
                 ->with('error', 'Akses kuis tidak sah. Masukkan kode kuis terlebih dahulu.');
         }
 
-        // ❗ Cegah bikin session ganda
+        // ❗ Cegah bikin session ganda (aktif atau sudah selesai)
         $existingSession = QuizSession::where('user_id', $user->id)
             ->where('quiz_id', $quiz->id)
-            ->whereNull('finished_at')
+            ->latest()
             ->first();
 
         if ($existingSession) {
+            if ($existingSession->finished_at) {
+                return redirect()->route('mahasiswa.kuis.selesai', $existingSession->id)
+                    ->with('info', 'Anda sudah menyelesaikan kuis ini.');
+            }
+
             return redirect()->route('mahasiswa.kuis.soal', $existingSession->id);
         }
 
-        // 🔹 Ambil & acak topik
+        // 🔹 Ambil & acak topik dengan Fisher-Yates (shuffle)
         $topics = $quiz->topics()->pluck('topics.id')->toArray();
-
-        usort($topics, fn () => random_int(-1, 1));
+        shuffle($topics);
         $topicOrder = array_values($topics);
 
-        // 🔹 Buat sesi baru
         $session = QuizSession::create([
             'user_id' => $user->id,
             'quiz_id' => $quiz->id,
@@ -132,43 +157,42 @@ class KuisController extends Controller
             'extra_question' => false,
         ]);
 
-        // 🔒 Hapus token akses (sekali pakai)
         session()->forget('quiz_access_' . $quiz->id);
 
         return redirect()->route('mahasiswa.kuis.soal', $session->id);
     }
-
 
     /**
      * Halaman pengerjaan kuis (menampilkan soal aktif).
      */
     public function showQuestion(QuizSession $session)
     {
-        $user = User::find(session('mahasiswa_id'));
-        if (!$user) {
-            return redirect()->route('login')
-                ->with('error', 'Silakan isi data terlebih dahulu.');
-        }
+        $user = $this->authorizeSession($session);
 
-        // 🔹 Ambil soal aktif dari engine
-        $question = AdaptiveEngine::nextQuestion($session);
-
-        if (!$question) {
-            return redirect()->route('mahasiswa.kuis.selesai', $session->id)
-                ->with('success', 'Kuis selesai! Semua topik telah dikerjakan.');
-        }
         if ($session->stopped_by === 'browser_close') {
             return redirect()->route('mahasiswa.dashboard')
                 ->with('warning', 'Kuis sebelumnya terhenti. Silakan lanjutkan dari dashboard.');
         }
-        // 🔹 Hitung sisa waktu
-        $remaining = max((int) now()->diffInSeconds($session->end_time, false), 0);
+
+        // 🔹 Hitung sisa waktu sebelum memanggil engine
+        $remaining = $session->end_time
+            ? max((int) now()->diffInSeconds($session->end_time, false), 0)
+            : (int) ($session->quiz?->duration ?? 0);
+
         if ($remaining <= 0) {
+            $session->update(['finished_at' => now()]);
+
             return redirect()->route('mahasiswa.kuis.selesai', $session->id)
                 ->with('info', 'Waktu kuis telah habis.');
         }
 
-        // 🔹 Ambil topik aktif
+        $question = AdaptiveEngine::nextQuestion($session);
+
+        if (! $question) {
+            return redirect()->route('mahasiswa.kuis.selesai', $session->id)
+                ->with('success', 'Kuis selesai! Semua topik telah dikerjakan.');
+        }
+
         $topics = is_array($session->topic_order)
             ? $session->topic_order
             : json_decode($session->topic_order ?? '[]', true);
@@ -192,104 +216,126 @@ class KuisController extends Controller
      * Simpan jawaban mahasiswa dan lanjut ke soal berikutnya.
      */
     public function storeAnswer(Request $request, QuizSession $session)
-        {
-            $request->validate([
-                'question_id' => 'required|exists:questions,id',
-                'selected_answer' => 'required|string',
-                'selected_reason' => 'required|string',
-                'confidence_concept' => 'required|string',
-                'confidence_reason' => 'required|string',
-            ]);
+    {
+        $this->authorizeSession($session);
 
-            $question = Question::findOrFail($request->question_id);
+        $request->validate([
+            'question_id' => 'required|exists:questions,id',
+            'selected_answer' => 'required|string',
+            'selected_reason' => 'required|string',
+            'confidence_concept' => 'required|string',
+            'confidence_reason' => 'required|string',
+        ]);
 
-            // Bandingkan dengan kunci jawaban
-            $answerCorrect = trim($request->selected_answer) === trim($question->correct_answer_text);
-            $reasonCorrect = trim($request->selected_reason) === trim($question->correct_reason_text);
+        // Cegah duplikasi submit (double click)
+        $alreadyAnswered = QuizAnswer::where('quiz_session_id', $session->id)
+            ->where('question_id', $request->question_id)
+            ->exists();
 
-            // Simpan jawaban (Data ini akan dibaca oleh AdaptiveEngine)
+        if ($alreadyAnswered) {
+            return redirect()->route('mahasiswa.kuis.soal', $session->id);
+        }
+
+        $question = Question::findOrFail($request->question_id);
+
+        $answerCorrect = trim($request->selected_answer) === trim($question->correct_answer_text);
+        $reasonCorrect = trim($request->selected_reason) === trim($question->correct_reason_text);
+
+        $nextQuestion = \Illuminate\Support\Facades\DB::transaction(function () use ($session, $question, $request, $answerCorrect, $reasonCorrect) {
             $answer = QuizAnswer::create([
                 'quiz_session_id' => $session->id,
                 'question_id' => $question->id,
                 'selected_answer' => $request->selected_answer,
                 'selected_reason' => $request->selected_reason,
-                'confidence_concept' => $request->confidence_concept, // Tier 2
-                'confidence_reason' => $request->confidence_reason,   // Tier 4
-                'is_correct_answer' => $answerCorrect,               // Tier 1 result
-                'is_correct_reason' => $reasonCorrect,               // Tier 3 result
+                'confidence_concept' => $request->confidence_concept,
+                'confidence_reason' => $request->confidence_reason,
+                'is_correct_answer' => $answerCorrect,
+                'is_correct_reason' => $reasonCorrect,
             ]);
 
-            // Refresh session untuk memastikan state terbaru (level, dll) terbaca
             $session->refresh();
 
-            // Jalankan Engine Adaptif
-            $nextQuestion = AdaptiveEngine::evaluateNextStep($session, $answer);
+            return AdaptiveEngine::evaluateNextStep($session, $answer);
+        });
 
-            if (!$nextQuestion) {
-                // Jika null, berarti semua topik sudah stabil/selesai sesuai jurnal
-                return redirect()->route('mahasiswa.kuis.selesai', $session->id)
-                    ->with('success', 'Kuis selesai! Diagnosis telah berhasil disusun.');
-            }
-
-            return redirect()->route('mahasiswa.kuis.soal', $session->id);
+        if (! $nextQuestion) {
+            return redirect()->route('mahasiswa.kuis.selesai', $session->id)
+                ->with('success', 'Kuis selesai! Diagnosis telah berhasil disusun.');
         }
+
+        return redirect()->route('mahasiswa.kuis.soal', $session->id);
+    }
 
     /**
      * Halaman ringkasan setelah kuis selesai.
      */
     public function finish(QuizSession $session)
     {
-        $user = User::find(session('mahasiswa_id'));
+        $user = $this->authorizeSession($session);
 
         $answers = $session->answers;
         $totalQuestions = $answers->count();
         $totalCorrect = $answers->where('is_correct_answer', true)
-                                ->where('is_correct_reason', true)
-                                ->count();
+            ->where('is_correct_reason', true)
+            ->count();
         $totalWrong = $totalQuestions - $totalCorrect;
-
-        // Diagnostik per topik (opsional)
         $diagnostics = $session->diagnostics ?? collect([]);
 
         return view('pages.mahasiswa.kuis-selesai', compact(
-            'user', 'session', 'answers', 'diagnostics',
-            'totalQuestions', 'totalCorrect', 'totalWrong'
+            'user',
+            'session',
+            'answers',
+            'diagnostics',
+            'totalQuestions',
+            'totalCorrect',
+            'totalWrong'
         ));
     }
-        public function markClosed(Request $request)
-                {
-                    $session = \App\Models\QuizSession::find($request->session_id);
 
-                    if ($session) {
-                        // 🔹 Hanya tandai force-close
-                        $session->stopped_by = 'browser_close';
-                        $session->save();
+    public function markClosed(Request $request)
+    {
+        $userId = auth()->id() ?? session('mahasiswa_id');
+        $sessionId = $request->input('session_id');
 
-                        Log::info("Browser close detected for session {$session->id}");
-
-                        return response()->json(['status' => 'ok']);
-                    }
-
-                    return response()->json(['status' => 'not_found'], 404);
-                }
-
-    /**
- * Lanjutkan kuis yang sempat terputus.
- */
-   public function resume(QuizSession $session)
-        {
-            if ($session->finished_at) {
-                return redirect()->route('mahasiswa.kuis.selesai', $session->id)
-                    ->with('info', 'Kuis ini sudah selesai.');
-            }
-
-            if ($session->stopped_by === 'browser_close') {
-                $session->stopped_by = null;
-                $session->save();
-            }
-
-            return redirect()->route('mahasiswa.kuis.soal', $session->id);
+        if (! $sessionId) {
+            $decoded = json_decode($request->getContent(), true);
+            $sessionId = $decoded['session_id'] ?? null;
         }
 
+        $session = QuizSession::where('id', $sessionId)
+            ->where('user_id', $userId)
+            ->whereNull('finished_at')
+            ->first();
 
+        if ($session) {
+            $session->stopped_by = $request->input('reason', 'browser_close');
+            $session->save();
+
+            Log::info("Quiz close/violation detected for session {$session->id}");
+
+            return response()->json(['status' => 'ok']);
+        }
+
+        return response()->json(['status' => 'not_found'], 404);
+    }
+
+    /**
+     * Lanjutkan kuis yang sempat terputus.
+     */
+    public function resume(QuizSession $session)
+    {
+        $this->authorizeSession($session);
+
+        if ($session->finished_at) {
+            return redirect()->route('mahasiswa.kuis.selesai', $session->id)
+                ->with('info', 'Kuis ini sudah selesai.');
+        }
+
+        if ($session->stopped_by === 'browser_close') {
+            $session->stopped_by = null;
+            $session->save();
+        }
+
+        return redirect()->route('mahasiswa.kuis.soal', $session->id);
+    }
 }

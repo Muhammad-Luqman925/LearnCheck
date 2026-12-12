@@ -1,114 +1,136 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Guest\GuestController;
-use App\Http\Controllers\Mahasiswa\DashboardController;
-use App\Http\Controllers\Mahasiswa\KuisController;
-use App\Http\Controllers\Mahasiswa\GuideController;
-use App\Http\Controllers\Mahasiswa\ResultController;
-use App\Models\ClassModel;
-use App\Http\Controllers\ChartController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-
-
-
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Dosen\AuthController as DosenAuthController;
+use App\Http\Controllers\Dosen\ClassModelController as DosenClassController;
+use App\Http\Controllers\Dosen\DashboardController as DosenDashboardController;
+use App\Http\Controllers\Dosen\MahasiswaController as DosenMahasiswaController;
+use App\Http\Controllers\Dosen\MajorController as DosenMajorController;
+use App\Http\Controllers\Dosen\QuestionController as DosenQuestionController;
+use App\Http\Controllers\Dosen\QuizController as DosenQuizController;
+use App\Http\Controllers\Dosen\QuizSessionController as DosenQuizSessionController;
+use App\Http\Controllers\Dosen\TopicController as DosenTopicController;
+use App\Http\Controllers\Guest\GuestController;
+use App\Http\Controllers\Mahasiswa\DashboardController;
+use App\Http\Controllers\Mahasiswa\GuideController;
+use App\Http\Controllers\Mahasiswa\KuisController;
+use App\Http\Controllers\Mahasiswa\ResultController;
+use App\Models\ClassModel;
+use Illuminate\Support\Facades\Route;
 
 // ================================
 // 🔹 Halaman Umum (Guest)
 // ================================
-
 Route::get('/', [GuestController::class, 'home'])->name('guest.home');
 Route::get('/tentang', [GuestController::class, 'about'])->name('guest.about');
 
-// Login / Logout Mahasiswa
+// Login / Logout / Register Mahasiswa
 Route::post('/keluar', [LoginController::class, 'logout'])->name('guest.logout');
 
-Route::get('/login', [LoginController::class,'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class,'login']);
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
 
-Route::get('/register', [RegisterController::class,'showRegistrationForm'])->name('register');
-Route::post('/register', [RegisterController::class,'register']);
+Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:10,1');
 
-// forgot/reset (nanti)
-Route::get('/forgot-password', [ForgotPasswordController::class,'showLinkRequestForm'])->name('password.request');
-Route::post('/forgot-password', [ForgotPasswordController::class,'sendResetLinkEmail'])->name('password.email');
+// Forgot / Reset Password
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])
+    ->middleware('throttle:5,1')
+    ->name('password.email');
 
-// RESET PASSWORD
-Route::get('/reset-password', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])
-
-    ->name('password.reset');
-
-Route::post('/reset-password', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])
+Route::get('/reset-password', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->middleware('throttle:5,1')
     ->name('password.update');
 
 // ================================
-// 🔹 Halaman Mahasiswa (dengan proteksi Sanctum Token)
+// 🔹 Panel Dosen / Admin (Custom Blade, Tanpa Filament)
 // ================================
+Route::prefix('dashboard')->name('dosen.')->group(function () {
+    Route::get('/login', [DosenAuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [DosenAuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('login.submit');
 
+    Route::middleware('auth.dosen')->group(function () {
+        Route::post('/logout', [DosenAuthController::class, 'logout'])->name('logout');
+
+        // Dashboard Analitik
+        Route::get('/', [DosenDashboardController::class, 'index'])->name('dashboard');
+
+        // Bank Soal: Topik
+        Route::resource('topics', DosenTopicController::class)->except(['show']);
+        Route::patch('topics/{topic}/toggle', [DosenTopicController::class, 'toggleActive'])->name('topics.toggle');
+
+        // Bank Soal: Pertanyaan & Import Excel
+        Route::get('import-questions', [DosenQuestionController::class, 'importForm'])->name('questions.import');
+        Route::post('import-questions', [DosenQuestionController::class, 'importStore'])->name('questions.import.store');
+        Route::get('import-questions/sample', [DosenQuestionController::class, 'downloadSample'])->name('questions.import.sample');
+        Route::resource('questions', DosenQuestionController::class)->except(['show']);
+        Route::patch('questions/{question}/toggle', [DosenQuestionController::class, 'toggleActive'])->name('questions.toggle');
+
+        // Bank Soal: Kuis
+        Route::resource('quizzes', DosenQuizController::class)->except(['show']);
+        Route::patch('quizzes/{quiz}/toggle', [DosenQuizController::class, 'toggleActive'])->name('quizzes.toggle');
+
+        // Hasil Kuis & Export Excel
+        Route::get('quiz-sessions', [DosenQuizSessionController::class, 'index'])->name('quiz-sessions.index');
+        Route::get('quiz-sessions/export', [DosenQuizSessionController::class, 'export'])->name('quiz-sessions.export');
+        Route::get('quiz-sessions/{quizSession}', [DosenQuizSessionController::class, 'show'])->name('quiz-sessions.show');
+        Route::delete('quiz-sessions/{quizSession}', [DosenQuizSessionController::class, 'destroy'])->name('quiz-sessions.destroy');
+
+        // Manajemen Mahasiswa
+        Route::resource('mahasiswa', DosenMahasiswaController::class)->except(['show']);
+
+        // Master Data: Jurusan & Kelas
+        Route::resource('majors', DosenMajorController::class)->except(['show']);
+        Route::resource('classes', DosenClassController::class)->except(['show']);
+    });
+});
+
+// ================================
+// 🔹 Halaman Mahasiswa
+// ================================
 Route::prefix('mahasiswa')
-    ->middleware('auth.sanctum') // 🔐 pakai token lintas browser
+    ->middleware('auth.sanctum')
     ->group(function () {
-
-        // 🏠 Dashboard (pakai middleware auto resume)
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->middleware('check.active.session')
             ->name('mahasiswa.dashboard');
 
-        // 📘 Daftar Kuis
-        Route::get('/kuis', [KuisController::class, 'index'])
-            ->name('mahasiswa.kuis');
-        // 🔐 Verifikasi Kode Kuis (AJAX)
+        Route::get('/kuis', [KuisController::class, 'index'])->name('mahasiswa.kuis');
+
         Route::post('/kuis/{quiz}/verifikasi-kode', [KuisController::class, 'verifyCode'])
+            ->middleware('throttle:15,1')
             ->name('mahasiswa.kuis.verifikasi');
-            
-        // ▶️ Mulai Kuis
-        Route::get('/kuis/{quiz}/mulai', [KuisController::class, 'start'])
-            ->name('mahasiswa.kuis.mulai');
 
-        // 🔁 Lanjutkan Kuis
-        Route::get('/kuis/{session}/lanjut', [KuisController::class, 'resume'])
-            ->name('mahasiswa.kuis.resume');
+        Route::get('/kuis/{quiz}/mulai', [KuisController::class, 'start'])->name('mahasiswa.kuis.mulai');
+        Route::get('/kuis/{session}/lanjut', [KuisController::class, 'resume'])->name('mahasiswa.kuis.resume');
+        Route::post('/kuis/mark-closed', [KuisController::class, 'markClosed'])->name('mahasiswa.kuis.markClosed');
 
-        // ❌ Tandai Kuis Ditutup Paksa (bebas CSRF → sudah dikecualikan di bootstrap/app.php)
-        Route::post('/kuis/mark-closed', [KuisController::class, 'markClosed'])
-            ->name('mahasiswa.kuis.markClosed');
-
-        // ⏱️ Sesi aktif (pengerjaan)
         Route::middleware('check.quiz.timer')->group(function () {
-            Route::get('/kuis/{session}/soal', [KuisController::class, 'showQuestion'])
-                ->name('mahasiswa.kuis.soal');
-
-            Route::post('/kuis/{session}/jawab', [KuisController::class, 'storeAnswer'])
-                ->name('mahasiswa.kuis.jawab');
+            Route::get('/kuis/{session}/soal', [KuisController::class, 'showQuestion'])->name('mahasiswa.kuis.soal');
+            Route::post('/kuis/{session}/jawab', [KuisController::class, 'storeAnswer'])->name('mahasiswa.kuis.jawab');
         });
 
-        // 🏁 Selesai Kuis
-        Route::get('/kuis/{session}/selesai', [KuisController::class, 'finish'])
-            ->name('mahasiswa.kuis.selesai');
+        Route::get('/kuis/{session}/selesai', [KuisController::class, 'finish'])->name('mahasiswa.kuis.selesai');
 
-        // 📊 Hasil Kuis
-        Route::get('/hasil-kuis', [ResultController::class, 'index'])
-            ->name('mahasiswa.hasil-kuis');
+        Route::get('/hasil-kuis', [ResultController::class, 'index'])->name('mahasiswa.hasil-kuis');
+        Route::get('/hasil-kuis/{session}', [ResultController::class, 'show'])->name('mahasiswa.hasil-kuis.detail');
+        Route::get('/hasil-kuis/{session}/cetak', [ResultController::class, 'exportPdf'])->name('mahasiswa.hasil-kuis.cetak');
 
-        Route::get('/hasil-kuis/{session}', [ResultController::class, 'show'])
-            ->name('mahasiswa.hasil-kuis.detail');
-
-        Route::get('/hasil-kuis/{session}/cetak', [ResultController::class, 'exportPdf'])
-            ->name('mahasiswa.hasil-kuis.cetak');
-
-        // 📖 Panduan
-        Route::get('/panduan', [GuideController::class, 'index'])
-            ->name('mahasiswa.panduan');
+        Route::get('/panduan', [GuideController::class, 'index'])->name('mahasiswa.panduan');
     });
 
 // ================================
-// 🔹 Dynamic dropdown kelas (bebas middleware)
+// 🔹 Dynamic dropdown kelas
 // ================================
-
 Route::get('/get-classes/{major}', function ($majorId) {
-    $classes = ClassModel::where('major_id', $majorId)->orderBy('name')->get();
+    $classes = ClassModel::where('major_id', $majorId)->orderBy('name')->get(['id', 'name', 'major_id']);
+
     return response()->json($classes);
 });

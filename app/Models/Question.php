@@ -68,11 +68,13 @@ class Question extends Model
         return array_filter([$this->reason_a, $this->reason_b, $this->reason_c, $this->reason_d]);
     }
 
-    // 🔹 Saat dihapus, jaga histori mahasiswa
+    // 🔹 Saat dihapus permanen, jaga histori mahasiswa (soft delete tetap pertahankan relasi)
     protected static function booted()
     {
         static::deleting(function ($question) {
-            $question->answers()->update(['question_id' => null]);
+            if ($question->isForceDeleting()) {
+                $question->answers()->update(['question_id' => null]);
+            }
         });
     }
 }

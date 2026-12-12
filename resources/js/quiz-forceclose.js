@@ -9,9 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sessionId = meta.content;
 
-    // Deteksi tab/browser ditutup atau direfresh
     window.addEventListener("beforeunload", () => {
-        const payload = JSON.stringify({ session_id: sessionId });
+        if (window._quizNavigationProtected === false) return;
+        const payload = new Blob(
+            [JSON.stringify({ session_id: sessionId })],
+            { type: "application/json" }
+        );
         navigator.sendBeacon("/mahasiswa/kuis/mark-closed", payload);
     });
 });

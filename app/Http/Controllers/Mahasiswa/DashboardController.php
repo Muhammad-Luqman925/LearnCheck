@@ -11,51 +11,42 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $userId = session('mahasiswa_id');
-        $user = User::find($userId);
+        $user = auth()->user() ?? User::find(session('mahasiswa_id'));
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login')
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
-        // 🔹 Ambil semua sesi kuis mahasiswa
-        $sessions = QuizSession::where('user_id', $userId)
+        $sessions = QuizSession::where('user_id', $user->id)
             ->with(['quiz.topics', 'answers'])
             ->orderByDesc('created_at')
             ->get();
 
-        // 🔹 Total kuis berdasarkan sesi mahasiswa
         $totalQuiz = $sessions->count();
 
-        // 🔹 Ambil topik unik yang sudah dikerjakan mahasiswa
         $materiDikerjakan = $sessions
-            ->flatMap(fn($session) => $session->quiz->topics ?? collect())
+            ->flatMap(fn ($session) => $session->quiz->topics ?? collect())
             ->unique('id');
 
         $totalMateri = $materiDikerjakan->count();
-
-        // 🔹 Kuis terakhir (jika ada)
         $lastQuizDate = $sessions->first()?->created_at?->format('d/m/Y') ?? '-';
 
-        // 🔹 Riwayat 5 kuis terakhir
         $summaryHistory = $sessions->take(5)->map(function ($session) {
             $jumlahPertanyaan = $session->answers->count();
 
-            $status = '⚠️ Ada Miskonsepsi';
-            if ($session->finished_at) {
-                $status = '✅ Selesai';
-            }
+            $status = $session->finished_at
+                ? '✅ Selesai'
+                : ($session->stopped_by === 'browser_close' ? '⏸️ Terhenti' : '⏳ Sedang Berlangsung');
 
             return [
-                'id' => $session->id, // 🟢 Tambahkan ini!
+                'id' => $session->id,
                 'judul' => $session->quiz->title ?? 'Kuis Tanpa Judul',
                 'tanggal' => $session->created_at->format('d-m-Y'),
                 'pertanyaan' => $jumlahPertanyaan,
                 'status' => $status,
             ];
         });
-
 
         return view('pages.mahasiswa.dashboard', [
             'user' => $user,

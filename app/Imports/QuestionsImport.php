@@ -10,46 +10,56 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class QuestionsImport implements ToModel, WithHeadingRow
 {
+    /** @var array<string, Topic> */
+    private array $topicCache = [];
+
     public function model(array $row)
     {
-        // lewati baris kosong
-        if (empty($row['pertanyaan'])) {
+        $questionText = trim((string) ($row['pertanyaan'] ?? ''));
+        if ($questionText === '') {
             return null;
         }
 
-        // normalisasi nama topik agar case-insensitive
-        $topicName = trim(strtolower($row['topik'] ?? ''));
-
-        if (!$topicName) {
-            return null; // baris tanpa topik di-skip
+        $rawTopic = trim((string) ($row['topik'] ?? ''));
+        $topicKey = strtolower($rawTopic);
+        if ($topicKey === '') {
+            return null;
         }
 
-        // cari topik lama (case-insensitive)
-        $topic = Topic::whereRaw('LOWER(name) = ?', [$topicName])->first();
+        if (! isset($this->topicCache[$topicKey])) {
+            $topic = Topic::whereRaw('LOWER(name) = ?', [$topicKey])->first();
 
-        if (!$topic) {
-            $topic = Topic::create([
-                'name' => Str::title($row['topik']),
-                'description' => 'Diimpor otomatis dari file Excel',
-            ]);
+            if (! $topic) {
+                $topic = Topic::create([
+                    'name' => Str::title($rawTopic),
+                    'description' => 'Diimpor otomatis dari file Excel',
+                    'is_active' => true,
+                ]);
+            }
+
+            $this->topicCache[$topicKey] = $topic;
         }
 
-        // pastikan tidak ada duplikat pertanyaan di topik dan level yang sama
+        $topic = $this->topicCache[$topicKey];
+        $difficulty = strtolower(trim((string) ($row['difficulty'] ?? 'sedang')));
+        if (! in_array($difficulty, ['mudah', 'sedang', 'sulit'], true)) {
+            $difficulty = 'sedang';
+        }
+
         $exists = Question::where('topic_id', $topic->id)
-            ->where('difficulty', trim($row['difficulty'] ?? ''))
-            ->where('question_text', trim($row['pertanyaan'] ?? ''))
+            ->where('difficulty', $difficulty)
+            ->where('question_text', $questionText)
             ->exists();
 
         if ($exists) {
-            return null; // skip duplikat
+            return null;
         }
 
-        // buat record baru
         return new Question([
             'topic_id' => $topic->id,
-            'name' => $row['kode_soal'] ?? null,
-            'difficulty' => $row['difficulty'] ?? null,
-            'question_text' => $row['pertanyaan'] ?? null,
+            'name' => trim((string) ($row['kode_soal'] ?? '')) ?: null,
+            'difficulty' => $difficulty,
+            'question_text' => $questionText,
             'option_a' => $row['opsi_a'] ?? null,
             'option_b' => $row['opsi_b'] ?? null,
             'option_c' => $row['opsi_c'] ?? null,

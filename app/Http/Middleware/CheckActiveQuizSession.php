@@ -13,17 +13,23 @@ class CheckActiveQuizSession
      */
     public function handle(Request $request, Closure $next)
     {
-        $mahasiswaId = session('mahasiswa_id');
+        $mahasiswaId = auth()->id() ?? session('mahasiswa_id');
+
+        if (! $mahasiswaId) {
+            return $next($request);
+        }
 
         // Cek apakah mahasiswa punya sesi kuis yang masih aktif atau terputus
         $activeSession = QuizSession::where('user_id', $mahasiswaId)
             ->whereNull('finished_at')
-            ->whereIn('stopped_by', [null, 'browser_close'])
+            ->where(function ($query) {
+                $query->whereNull('stopped_by')
+                    ->orWhere('stopped_by', 'browser_close');
+            })
             ->latest()
             ->first();
 
         if ($activeSession) {
-            // Jika sesi belum selesai, redirect langsung ke resume
             return redirect()->route('mahasiswa.kuis.resume', $activeSession->id);
         }
 
