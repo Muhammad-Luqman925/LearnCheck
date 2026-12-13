@@ -27,7 +27,7 @@
             </div>
         @endif
 
-        <form action="{{ route('password.email') }}" method="POST" class="space-y-5">
+        <form action="{{ route('password.email', [], false) }}" method="POST" class="space-y-5">
             @csrf
 
             {{-- NIM --}}

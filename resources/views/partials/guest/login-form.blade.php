@@ -36,7 +36,7 @@
             @endif
 
             {{-- LOGIN FORM --}}
-            <form action="{{ route('login') }}" method="POST" class="space-y-4">
+            <form action="{{ route('login', [], false) }}" method="POST" class="space-y-4">
                 @csrf
 
                 {{-- NIM --}}
@@ -106,7 +106,20 @@
 document.addEventListener('DOMContentLoaded', function () {
     const toggle = document.getElementById('togglePassword');
     const pwField = document.getElementById('password');
+    const nimField = document.getElementById('nim');
     const icon = document.getElementById('iconEye');
+    const loadedAt = Date.now();
+
+    document.addEventListener('visibilitychange', () => {
+        if (
+            document.visibilityState === 'visible' &&
+            Date.now() - loadedAt > 90 * 60 * 1000 &&
+            (!pwField || pwField.value === '') &&
+            (!nimField || nimField.value === '')
+        ) {
+            window.location.reload();
+        }
+    });
 
     toggle.addEventListener('click', () => {
         if (pwField.type === 'password') {

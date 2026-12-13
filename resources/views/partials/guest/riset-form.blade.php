@@ -33,7 +33,7 @@
         @endif
 
         {{-- Reset form --}}
-        <form action="{{ route('password.update') }}" method="POST" class="space-y-5">
+        <form action="{{ route('password.update', [], false) }}" method="POST" class="space-y-5">
             @csrf
 
             {{-- hidden token & nim --}}

@@ -26,7 +26,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('dosen.login.submit') }}" class="space-y-4">
+        <form method="POST" action="{{ route('dosen.login.submit', [], false) }}" class="space-y-4">
             @csrf
 
             <div>

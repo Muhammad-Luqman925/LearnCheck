@@ -97,7 +97,7 @@
                     <p class="text-xs text-slate-500 truncate">{{ ucfirst(auth()->user()?->role ?? 'dosen') }}</p>
                 </div>
             </div>
-            <form method="POST" action="{{ route('dosen.logout') }}">
+            <form method="POST" action="{{ route('dosen.logout', [], false) }}">
                 @csrf
                 <button type="submit"
                         class="w-full py-2 px-3 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition">

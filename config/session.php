@@ -127,10 +127,7 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
-    ),
+    'cookie' => env('SESSION_COOKIE', 'learncheck_v2_session'),
 
     /*
     |--------------------------------------------------------------------------
@@ -156,7 +153,24 @@ return [
     |
     */
 
-    'domain' => env('SESSION_DOMAIN'),
+    'domain' => (static function ($domain): ?string {
+        if (! is_string($domain)) {
+            return null;
+        }
+
+        $trimmed = trim($domain);
+        if ($trimmed === '' || strtolower($trimmed) === 'null') {
+            return null;
+        }
+
+        if (str_contains($trimmed, '://')) {
+            $host = parse_url($trimmed, PHP_URL_HOST);
+
+            return is_string($host) && $host !== '' ? $host : null;
+        }
+
+        return $trimmed;
+    })(env('SESSION_DOMAIN')),
 
     /*
     |--------------------------------------------------------------------------

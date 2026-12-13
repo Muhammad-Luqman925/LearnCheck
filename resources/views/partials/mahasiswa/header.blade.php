@@ -32,7 +32,7 @@
 
 
             {{-- Tombol keluar --}}
-            <form method="POST" action="{{ route("guest.logout") }}">
+            <form method="POST" action="{{ route('guest.logout', [], false) }}">
                 @csrf
                 <button type="submit" class="bg-red-600 text-white px-3 py-1 rounded-md hover:bg-red-700">
                     Keluar
@@ -75,7 +75,7 @@
             </a>
 
             
-            <form method="POST" action="{{ route('guest.logout') }}">
+            <form method="POST" action="{{ route('guest.logout', [], false) }}">
                 @csrf
                 <button type="submit"
                         class="w-full mt-2 px-4 py-2 text-center rounded-md bg-red-600 text-white hover:bg-red-700 transition">
