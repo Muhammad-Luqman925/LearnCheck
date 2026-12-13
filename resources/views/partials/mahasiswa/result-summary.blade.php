@@ -1,51 +1,66 @@
-{{-- Ringkasan Hasil Kuis --}}
-<div class="max-w-6xl mx-auto mt-8 mb-6 px-4">
-  <div class="bg-white rounded-xl shadow p-8">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
-      <div>
-        <h2 class="text-2xl font-semibold text-gray-800">
-          Hasil – {{ $session->quiz->title }}
-        </h2>
-          <div class="text-sm text-gray-600 mt-1">
-              {{-- Baris 1: Identitas Dasar --}}
-              <div class="mb-1">
-                  Nama: <span class="font-medium text-gray-800">{{ $user->name }}</span> · 
-                  NIM / NISN: <span class="font-medium text-gray-800">{{ $user->nim }}</span> · 
-                  Institusi Pendidikan: <span class="font-medium text-gray-800">{{ $user->university ?? '-' }}</span>
-              </div>
+<div class="space-y-4">
+    {{-- Top Breadcrumb & Action Bar --}}
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <a href="{{ route('mahasiswa.hasil-kuis') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-flame-500 hover:underline mb-1">
+                ← Kembali ke Riwayat Kuis
+            </a>
+            <h1 class="text-2xl sm:text-3xl font-extrabold lc-text-primary">
+                Hasil — {{ $session->quiz->title ?? 'Kuis Diagnostik' }}
+            </h1>
+            <p class="text-xs sm:text-sm lc-text-secondary mt-1">
+                <strong class="lc-text-primary">{{ $user->name }}</strong> ({{ $user->nim }})
+                · {{ $user->university ?? '-' }}
+                · {{ $user->major->name ?? '-' }} ({{ $user->class->name ?? '-' }})
+                · {{ $session->created_at->format('d M Y, H:i') }}
+            </p>
+        </div>
 
-              {{-- Baris 2: Akademik & Tanggal (Pindah ke bawah) --}}
-              <div>
-                  Bidang Studi: <span class="font-medium text-gray-800">{{ $user->major->name ?? '-' }}</span> · 
-                  Kelas: <span class="font-medium text-gray-800">{{ $user->class->name ?? '-' }}</span> · 
-                  Tanggal: {{ $session->created_at->format('d M Y') }}
-              </div>
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            @if ($session->quiz_id)
+                <a href="{{ route('mahasiswa.standings', ['quiz_id' => $session->quiz_id]) }}" class="lc-btn-secondary !text-xs">
+                    <span>🏆 Standing Kuis Ini</span>
+                </a>
+            @endif
+            <a href="{{ route('mahasiswa.hasil-kuis.cetak', $session->id) }}"
+               target="_blank" rel="noopener noreferrer"
+               class="lc-btn-primary !text-xs">
+                <span>Unduh Laporan PDF</span>
+            </a>
+        </div>
     </div>
 
-    <hr class="my-5">
+    {{-- 4 KPI Summary Cards --}}
+    @php
+        $masteryPct = $jumlahSoal > 0 ? round(($averageScore / 3.0) * 100, 1) : 0;
+    @endphp
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bento-contrast p-5">
+            <p class="text-xs text-stone-400">Penguasaan 4-Tier</p>
+            <p class="text-3xl font-extrabold text-white mt-1">{{ $masteryPct }}<span class="text-base text-stone-400">%</span></p>
+            <p class="text-xs text-flame-300 mt-1">Rata-rata {{ $averageScore }} / 3.00</p>
+        </div>
 
-    {{-- Grid Statistik --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-      <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Jumlah Pertanyaan</p>
-        <p class="text-2xl font-semibold text-gray-800">{{ $jumlahSoal }}</p>
-      </div>
+        <div class="bento-card p-5">
+            <p class="text-xs lc-text-secondary">Jumlah Pertanyaan</p>
+            <p class="text-3xl font-extrabold lc-text-primary mt-1">{{ $jumlahSoal }}</p>
+            <p class="text-xs lc-text-muted mt-1">Butir soal adaptif</p>
+        </div>
 
-      <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Benar / Salah</p>
-        <p class="text-2xl font-semibold text-gray-800">
-          <span class="text-green-600">{{ $jumlahBenar }}</span>
-          <span class="text-gray-400"> / </span>
-          <span class="text-red-600">{{ $totalSalah }}</span>
-        </p>
-      </div>
+        <div class="bento-card p-5">
+            <p class="text-xs lc-text-secondary">Konsep + Alasan Benar</p>
+            <p class="text-3xl font-extrabold mt-1">
+                <span class="text-emerald-500">{{ $jumlahBenar }}</span>
+                <span class="text-lg lc-text-muted">/</span>
+                <span class="text-red-500">{{ $totalSalah }}</span>
+            </p>
+            <p class="text-xs lc-text-muted mt-1">Benar / Perlu penguatan</p>
+        </div>
 
-      <div class="bg-gray-50 rounded-lg p-6 border border-gray-200">
-        <p class="text-xs uppercase tracking-wide text-gray-500 mb-1">Waktu Pengerjaan</p>
-        <p class="text-2xl font-semibold text-gray-800">{{ $durasi }}</p>
-      </div>
+        <div class="bento-card p-5">
+            <p class="text-xs lc-text-secondary">Durasi Pengerjaan</p>
+            <p class="text-xl sm:text-2xl font-extrabold lc-text-primary mt-1.5">{{ $durasi }}</p>
+            <p class="text-xs lc-text-muted mt-1">Waktu penyelesaian</p>
+        </div>
     </div>
-  </div>
 </div>

@@ -1,113 +1,82 @@
-<section class="bg-[#E9F3F4] py-24">
-    <div class="max-w-4xl mx-auto bg-white p-10 md:p-14 rounded-lg shadow-sm">
-        {{-- Judul --}}
-        <h1 class="text-3xl font-bold text-[#00333E] mb-8 text-center">Tentang LearnCheck</h1>
+<section class="max-w-6xl mx-auto px-6 py-10 space-y-10">
+    {{-- Hero About Bento --}}
+    <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bento-card p-8 space-y-5">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-flame-500/15 text-flame-500">
+                Tentang Platform
+            </span>
+            <h1 class="text-3xl font-extrabold lc-text-primary">Tentang LearnCheck</h1>
+            <p class="text-sm sm:text-base lc-text-secondary leading-relaxed">
+                <strong>LearnCheck</strong> adalah aplikasi kuis diagnostik fisika adaptif berbasis TI yang dirancang untuk membantu mahasiswa dan siswa memahami konsep fisika secara mendalam. Dengan metode <strong>4-Tier Diagnostic Test</strong>, sistem membedakan pemahaman stabil dari sekadar tebakan maupun miskonsepsi kuat.
+            </p>
 
-        {{-- Deskripsi singkat --}}
-        <div class="space-y-6 text-gray-700 leading-relaxed">
-            <div>
-                <h2 class="text-lg font-semibold mb-2">Deskripsi Singkat Aplikasi</h2>
-                <ul class="list-disc ml-6">
-                    <li>
-                        <span class="block mt-1">
-                            <strong>LearnCheck</strong> adalah aplikasi kuis adaptif berbasis TI 
-                            yang dirancang untuk membantu siswa memahami konsep fisika 
-                            dengan cara yang lebih interaktif. Dengan sistem adaptif, 
-                            pertanyaan disesuaikan dengan kemampuan pengguna, menjadikan 
-                            pengalaman belajar lebih personal dan efektif.
+            <div class="grid sm:grid-cols-3 gap-3 pt-2">
+                <div class="bento-elevated p-4">
+                    <p class="text-xs font-bold uppercase text-flame-500">Tujuan 01</p>
+                    <p class="text-xs lc-text-secondary mt-1.5">Mengidentifikasi area konsep fisika yang belum dipahami siswa.</p>
+                </div>
+                <div class="bento-elevated p-4">
+                    <p class="text-xs font-bold uppercase text-emerald-500">Tujuan 02</p>
+                    <p class="text-xs lc-text-secondary mt-1.5">Memberikan umpan balik diagnostik per topik yang spesifik.</p>
+                </div>
+                <div class="bento-elevated p-4">
+                    <p class="text-xs font-bold uppercase text-amber-500">Tujuan 03</p>
+                    <p class="text-xs lc-text-secondary mt-1.5">Membantu dosen memantau analitik kelas & Overall Standing per kuis.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 bento-contrast p-8 flex flex-col justify-between space-y-6">
+            <div class="space-y-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-flame-400">Identitas Pengembang</span>
+                <h2 class="text-2xl font-bold text-white">Riset & Pengembangan</h2>
+                <p class="text-sm text-stone-300 leading-relaxed">
+                    Dikembangkan oleh <strong class="text-white">Muhammad Luqman</strong>, mahasiswa <strong class="text-white">Sistem Informasi</strong> di <strong class="text-white">Universitas Mulawarman</strong>, sebagai bagian dari penelitian proyek akhir pengembangan sistem evaluasi diagnostik adaptif.
+                </p>
+            </div>
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-stone-400">Siap mencoba evaluasi?</p>
+                    <p class="text-sm font-semibold text-white">Masuk ke Portal Peserta</p>
+                </div>
+                <a href="{{ route('login') }}" class="lc-btn-primary text-xs">Mulai Kuis</a>
+            </div>
+        </div>
+    </div>
+
+    {{-- Step-by-Step Guide --}}
+    <div class="bento-card p-8 space-y-8">
+        <div class="text-center max-w-2xl mx-auto">
+            <span class="text-xs font-bold uppercase tracking-widest text-flame-500">Alur Pengerjaan</span>
+            <h2 class="text-2xl font-extrabold lc-text-primary mt-1">Panduan Penggunaan Setelah Login</h2>
+            <p class="text-sm lc-text-secondary mt-1">5 langkah mudah mengikuti kuis adaptif 4-tier dan membaca laporan diagnostik Anda.</p>
+        </div>
+
+        @php
+            $steps = [
+                ['no' => '01', 'title' => 'Masuk atau Registrasi Akun', 'desc' => 'Klik tombol Mulai Kuis, masuk menggunakan NIM/NISN dan password Anda, atau daftar satu kali sesuai jenjang (Mahasiswa / Siswa SMA).', 'img' => 'images/step-login.png'],
+                ['no' => '02', 'title' => 'Pantau Overview di Dashboard Bento', 'desc' => 'Lihat ringkasan penguasaan konsep 4-tier, peringkat terbaik Overall Standing, dan riwayat sesi kuis Anda.', 'img' => 'images/step-dashboard.png'],
+                ['no' => '03', 'title' => 'Pilih Kuis & Masukkan Kode Akses', 'desc' => 'Buka Katalog Kuis, pilih kuis aktif yang diberikan dosen/guru, lalu masukkan kode akses pada dialog kaca.', 'img' => 'images/step-kuis.png'],
+                ['no' => '04', 'title' => 'Kerjakan di Ruang Ujian Modern Glass', 'desc' => 'Layar otomatis beralih ke mode fokus penuh. Jawab Tier 1 (Konsep), Tier 2 (Keyakinan), Tier 3 (Alasan), dan Tier 4 (Keyakinan Alasan).', 'img' => 'images/step-soal.png'],
+                ['no' => '05', 'title' => 'Lihat Hasil, PDF & Overall Standing', 'desc' => 'Selesai kuis, lihat trofi skor penguasaan, posisi Anda di klasemen khusus kuis tersebut, serta unduh PDF analisis miskonsepsi.', 'img' => 'images/step-hasil.png'],
+            ];
+        @endphp
+
+        <div class="space-y-6">
+            @foreach ($steps as $step)
+                <div class="bento-elevated p-6 grid md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 space-y-2">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold bg-flame-500 text-white">
+                            Langkah {{ $step['no'] }}
                         </span>
-                    </li>
-                </ul>
-            </div>
-
-            {{-- Tujuan / Manfaat --}}
-            <div>
-                <h2 class="text-lg font-semibold mb-2">Tujuan / Manfaat</h2>
-                <ul class="list-disc ml-6 space-y-1">
-                    <li>Membantu siswa mengidentifikasi area konsep yang belum dipahami.</li>
-                    <li>Memberikan umpan balik yang lebih akurat dan spesifik.</li>
-                    <li>Membantu dosen dalam memantau hasil belajar mahasiswa.</li>
-                </ul>
-            </div>
-
-            {{-- Kredensial / Identitas Pengembang --}}
-            <div>
-                <h2 class="text-lg font-semibold mb-2">Kredensial / Identitas Pengembang</h2>
-                <ul class="list-disc ml-6">
-                    <li>
-                        <span class="block mt-1">
-                            Dikembangkan oleh <strong>Muhammad Luqman</strong>, 
-                            mahasiswa <strong>Sistem Informasi</strong> di 
-                            <strong>Universitas Mulawarman</strong>, sebagai bagian 
-                            dari penelitian proyek akhir tahun <strong>2025</strong>.
-                        </span>
-                    </li>
-                </ul>
-            </div>
+                        <h3 class="text-lg font-bold lc-text-primary">{{ $step['title'] }}</h3>
+                        <p class="text-sm lc-text-secondary leading-relaxed">{{ $step['desc'] }}</p>
+                    </div>
+                    <div class="md:col-span-7">
+                        <img src="{{ asset($step['img']) }}" alt="{{ $step['title'] }}" class="w-full rounded-xl border lc-border shadow-sm">
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
-
-<section class="max-w-6xl mx-auto space-y-16 bg-white shadow rounded-lg p-10">
-    <h2 class="text-2xl font-bold text-[#2A8E9E] mb-6 text-center">Panduan Penggunaan Setelah Login</h2>
-    
-    {{-- Hapus md:flex-row dan items-center --}}
-    <div class="flex flex-col gap-10">
-        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional: agar teks lebih lebar) --}}
-            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">1. Masuk ke Akun Anda</h3>
-            <p class="text-gray-600 text-sm leading-relaxed">
-                Setelah membuka website, klik tombol <b>"Mulai Kuis"</b>. 
-                Masukkan Nama, NIM, Jurusan dan Kelas Anda, lalu tekan <b>Mulai Kuis</b> untuk masuk ke sistem.
-            </p>
-        </div>
-        <img src="{{ asset('images/step-login.png') }}" alt="Langkah 1 - Login" class="w-full rounded-lg shadow">
-    </div>
-
-    {{-- Hapus md:flex-row-reverse dan items-center --}}
-    <div class="flex flex-col gap-10">
-        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
-            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">2. Lihat Dashboard</h3>
-            <p class="text-gray-600 text-sm leading-relaxed">
-                Setelah login, Anda akan diarahkan ke halaman <b>Dashboard</b> yang menampilkan pengumuman, status kuis, dan progres belajar Anda.
-            </p>
-        </div>
-        <img src="{{ asset('images/step-dashboard.png') }}" alt="Langkah 2 - Dashboard" class="w-full rounded-lg shadow">
-    </div>
-
-    {{-- Hapus md:flex-row dan items-center --}}
-    <div class="flex flex-col gap-10">
-        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
-            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">3. Pilih dan Mulai Kuis</h3>
-            <p class="text-gray-600 text-sm leading-relaxed">
-                Masuk ke menu <b>Daftar Kuis</b>, lalu pilih kuis yang aktif. 
-                Baca instruksi dan tekan <b>Mulai</b> untuk memulai pengerjaan.
-            </p>
-        </div>
-        <img src="{{ asset('images/step-kuis.png') }}" alt="Langkah 3 - Mulai Kuis" class="w-full rounded-lg shadow">
-    </div>
-
-    {{-- Hapus md:flex-row-reverse dan items-center --}}
-    <div class="flex flex-col gap-10">
-        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
-            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">4. Menjawab Soal</h3>
-            <p class="text-gray-600 text-sm leading-relaxed">
-                Jawab pertanyaan sesuai tingkat keyakinan Anda. 
-                Sistem akan menyesuaikan tingkat kesulitan berdasarkan jawaban yang Anda berikan.
-            </p>
-        </div>
-        <img src="{{ asset('images/step-soal.png') }}" alt="Langkah 4 - Menjawab Soal" class="w-full rounded-lg shadow">
-    </div>
-
-    {{-- Hapus md:flex-row dan items-center --}}
-    <div class="flex flex-col gap-10">
-        <div class="md:w-full"> {{-- Ubah md:w-1/2 jadi md:w-full (Opsional) --}}
-            <h3 class="text-xl font-semibold text-[#2A8E9E] mb-2">5. Melihat Hasil & Analisis</h3>
-            <p class="text-gray-600 text-sm leading-relaxed">
-                Setelah kuis selesai, buka menu <b>Hasil Kuis</b> untuk melihat skor Anda, grafik miskonsepsi, 
-                dan rekomendasi materi yang perlu dipelajari kembali.
-            </p>
-        </div>
-        <img src="{{ asset('images/step-hasil.png') }}" alt="Langkah 5 - Melihat Hasil" class="w-full rounded-lg shadow">
-    </div>
-</section>
-<br>

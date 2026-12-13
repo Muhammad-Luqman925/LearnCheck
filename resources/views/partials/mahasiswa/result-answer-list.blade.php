@@ -1,98 +1,66 @@
-{{-- resources/views/partials/mahasiswa/result-answer-list.blade.php --}}
-<div class="mt-10 flex justify-center">
-    <div class="bg-white shadow rounded-xl p-6 w-full max-w-6xl">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
-            <span class="inline-block w-3 h-3 bg-sky-500 rounded-full"></span>
-            Detail Jawaban Setiap Soal
-        </h2>
+<div class="bento-card p-6 space-y-5">
+    <div>
+        <h2 class="text-base font-bold lc-text-primary">Detail Jawaban Setiap Butir Soal (Tier 1–4)</h2>
+        <p class="text-xs lc-text-secondary">Rekam lengkap pilihan konsep, alasan penalaran, dan skor diagnostik per soal</p>
+    </div>
 
-        <div class="overflow-x-auto">
-            <table class="min-w-full table-auto text-sm border border-gray-200 rounded-lg">
-                <thead class="bg-gray-100 text-gray-600">
-                    <tr>
-                        <th class="w-12 p-2 border text-center">No</th>
-                        <th class="w-32 p-2 border">Topik</th>
-                        <th class="p-2 border">Pertanyaan</th>
-                        <th class="w-40 p-2 border">Jawaban</th>
-                        <th class="w-48 p-2 border">Alasan</th>
-                        <th class="w-36 p-2 border text-center">Status</th>
+    <div class="overflow-x-auto rounded-xl border lc-border">
+        <table class="min-w-full text-xs sm:text-sm text-left">
+            <thead class="bg-[var(--surface-elevated)] text-xs uppercase lc-text-muted">
+                <tr>
+                    <th class="w-12 p-3.5 text-center font-semibold">No</th>
+                    <th class="w-36 p-3.5 font-semibold">Topik</th>
+                    <th class="p-3.5 font-semibold">Pertanyaan</th>
+                    <th class="w-48 p-3.5 font-semibold">Jawaban & Keyakinan</th>
+                    <th class="w-52 p-3.5 font-semibold">Alasan & Keyakinan</th>
+                    <th class="w-40 p-3.5 text-center font-semibold">Skor 4-Tier</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y lc-border">
+                @foreach ($answers as $index => $answer)
+                    @php
+                        $label = $answer->score_label ?? '-';
+                        $score = $answer->score_value ?? 0;
+                        $badge = match($answer->score_color ?? 'gray') {
+                            'green', 'emerald' => 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25',
+                            'yellow' => 'bg-amber-500/15 text-amber-500 border-amber-500/25',
+                            'orange' => 'bg-orange-500/15 text-orange-500 border-orange-500/25',
+                            'red' => 'bg-red-500/15 text-red-500 border-red-500/25',
+                            default => 'bg-stone-500/15 lc-text-secondary border-stone-500/20',
+                        };
+                    @endphp
+                    <tr class="hover:bg-[var(--surface-elevated)]/60 align-top">
+                        <td class="p-3.5 text-center font-bold lc-text-muted">{{ $index + 1 }}</td>
+                        <td class="p-3.5 font-semibold lc-text-primary">{{ $answer->question->topic->name ?? '-' }}</td>
+                        <td class="p-3.5 lc-text-primary leading-relaxed">{{ $answer->question->question_text ?? '-' }}</td>
+                        <td class="p-3.5 leading-relaxed">
+                            <p class="lc-text-primary font-medium">{{ $answer->selected_answer }}</p>
+                            <p class="text-[11px] lc-text-muted mt-1">Tier 2: {{ $answer->confidence_concept }}</p>
+                        </td>
+                        <td class="p-3.5 leading-relaxed">
+                            <p class="lc-text-primary font-medium">{{ $answer->selected_reason }}</p>
+                            <p class="text-[11px] lc-text-muted mt-1">Tier 4: {{ $answer->confidence_reason }}</p>
+                        </td>
+                        <td class="p-3.5 text-center">
+                            <span class="inline-flex items-center px-2.5 py-1 text-xs font-bold rounded-full border {{ $badge }}">
+                                {{ $label }} ({{ $score }})
+                            </span>
+                        </td>
                     </tr>
-                </thead>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 
-                <tbody class="text-gray-700">
-                    @foreach ($answers as $index => $answer)
-                        <tr class="hover:bg-gray-50 align-top">
-                            <td class="p-2 border text-center">{{ $index + 1 }}</td>
-
-                            <td class="p-2 border text-gray-800">
-                                {{ $answer->question->topic->name ?? '-' }}
-                            </td>
-
-                            <td class="p-2 border text-gray-800 leading-relaxed">
-                                {{ $answer->question->question_text }}
-                            </td>
-
-                            <td class="p-2 border leading-relaxed">
-                                {{ $answer->selected_answer }}
-                            </td>
-
-                            <td class="p-2 border leading-relaxed">
-                                {{ $answer->selected_reason }}
-                            </td>
-
-                            {{-- Status konsepsi per soal --}}
-                            <td class="p-2 border text-center">
-                                @php
-                                    $label = $answer->score_label ?? '-';
-                                    $score = $answer->score_value ?? 0;
-                                    $color = match($answer->score_color ?? 'gray') {
-                                        'green' => 'bg-green-100 text-green-800',
-                                        'emerald' => 'bg-emerald-100 text-emerald-800',
-                                        'yellow' => 'bg-yellow-100 text-yellow-800',
-                                        'orange' => 'bg-orange-100 text-orange-800',
-                                        'red' => 'bg-red-100 text-red-800',
-                                        default => 'bg-gray-100 text-gray-700',
-                                    };
-                                @endphp
-                                <span class="px-3 py-1 text-xs font-medium rounded-md {{ $color }}">
-                                    {{ $label }} ({{ $score }})
-                                </span>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <p class="text-xs text-gray-500 mt-3 italic">
-            * Skor ditentukan berdasarkan kombinasi jawaban, alasan, dan tingkat keyakinan (Tier 1–4).
-        </p>
-
-        <div class="mt-6 flex flex-col md:flex-row items-center justify-between gap-3">
-            {{-- Tombol Kembali --}}
-            <a href="{{ route('mahasiswa.hasil-kuis') }}"
-                class="inline-flex items-center gap-2 px-4 py-2 border border-[#2A8E9E] text-[#2A8E9E] font-medium rounded-md hover:bg-[#2A8E9E] hover:text-white transition duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                    viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 19l-7-7 7-7" />
-                </svg>
-                Kembali ke Riwayat
-            </a>
-
-            {{-- Tombol Unduh PDF --}}
-                <a href="{{ route('mahasiswa.hasil-kuis.cetak', $session->id) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-4 py-[9px] bg-[#2A8E9E] text-white font-medium rounded-md hover:bg-[#237a88] transition duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 4v16m8-8H4" />
-                </svg>
-                Unduh Laporan (PDF)
-                </a>
-
-        </div>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        <a href="{{ route('mahasiswa.hasil-kuis') }}" class="lc-btn-secondary">
+            <span>← Kembali ke Riwayat</span>
+        </a>
+        <a href="{{ route('mahasiswa.hasil-kuis.cetak', $session->id) }}"
+           target="_blank" rel="noopener noreferrer"
+           class="lc-btn-primary">
+            <span>Unduh Laporan Diagnostik (PDF)</span>
+        </a>
     </div>
 </div>

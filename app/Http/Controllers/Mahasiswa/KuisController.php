@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Models\Question;
 use Illuminate\Http\Request;
 use App\Services\AdaptiveEngine;
+use App\Services\DiagnosticScoringService;
+use App\Services\QuizStandingService;
 use Illuminate\Support\Facades\Log;
 
 class KuisController extends Controller
@@ -40,19 +42,24 @@ class KuisController extends Controller
                 ->with('error', 'Silakan isi data terlebih dahulu.');
         }
 
-        $quizzes = Quiz::where('is_active', true)->get();
+        $quizzes = Quiz::where('is_active', true)->withCount('topics')->get();
         $sessions = QuizSession::where('user_id', $user->id)
             ->orderByDesc('created_at')
             ->get()
             ->unique('quiz_id')
             ->keyBy('quiz_id');
 
-        $daftarKuis = $quizzes->map(function ($quiz) use ($sessions) {
+        $standingsMap = QuizStandingService::getUserStandingsSummary((int) $user->id)['by_quiz'];
+
+        $daftarKuis = $quizzes->map(function ($quiz) use ($sessions, $standingsMap) {
             $session = $sessions->get($quiz->id);
+            $standing = $standingsMap[$quiz->id] ?? null;
 
             return [
                 'id' => $quiz->id,
                 'judul' => $quiz->title,
+                'deskripsi' => $quiz->description,
+                'jumlah_topik' => $quiz->topics_count ?? 0,
                 'tanggal' => $session?->created_at ? $session->created_at->format('d M Y') : '-',
                 'durasi' => $quiz->duration,
                 'status' => $session
@@ -65,6 +72,7 @@ class KuisController extends Controller
                 'stopped_by' => $session?->stopped_by,
                 'session_id' => $session?->id,
                 'session' => $session,
+                'standing' => $standing,
             ];
         });
 
@@ -207,6 +215,8 @@ class KuisController extends Controller
             'question' => $question,
             'topic' => $topic,
             'currentIndex' => $session->answers()->count() + 1,
+            'currentTopicNumber' => min(count($topics), ((int) $session->current_topic_index) + 1),
+            'totalTopics' => count($topics),
             'totalDuration' => $session->quiz->duration,
             'remainingTime' => $remaining,
         ]);
@@ -273,13 +283,24 @@ class KuisController extends Controller
     {
         $user = $this->authorizeSession($session);
 
-        $answers = $session->answers;
-        $totalQuestions = $answers->count();
-        $totalCorrect = $answers->where('is_correct_answer', true)
-            ->where('is_correct_reason', true)
-            ->count();
-        $totalWrong = $totalQuestions - $totalCorrect;
+        $session->loadMissing(['quiz.topics', 'diagnostics.topic']);
+        $summary = DiagnosticScoringService::summarizeSession($session);
+
+        $answers = $summary['answers'];
+        $totalQuestions = $summary['jumlahSoal'];
+        $totalCorrect = $summary['jumlahBenar'];
+        $totalWrong = $summary['totalSalah'];
+        $averageScore = $summary['averageScore'];
+        $finalResult = $summary['finalResult'];
+        $masteryPercent = $totalQuestions > 0 ? round(($averageScore / 3.0) * 100, 1) : 0.0;
+        $durasi = $summary['durasi'];
+        $topicResults = $summary['topicResults'];
         $diagnostics = $session->diagnostics ?? collect([]);
+
+        $standings = $session->quiz_id
+            ? QuizStandingService::getStandingsForQuiz((int) $session->quiz_id)
+            : collect();
+        $myStanding = QuizStandingService::findUserStanding($standings, (int) $user->id);
 
         return view('pages.mahasiswa.kuis-selesai', compact(
             'user',
@@ -288,7 +309,14 @@ class KuisController extends Controller
             'diagnostics',
             'totalQuestions',
             'totalCorrect',
-            'totalWrong'
+            'totalWrong',
+            'averageScore',
+            'finalResult',
+            'masteryPercent',
+            'durasi',
+            'topicResults',
+            'standings',
+            'myStanding'
         ));
     }
 

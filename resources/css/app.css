@@ -1,11 +1,340 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Instrument Sans', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-flame-50: #FFF4ED;
+    --color-flame-100: #FFE6D5;
+    --color-flame-200: #FFC8A8;
+    --color-flame-300: #FFA270;
+    --color-flame-400: #FF813F;
+    --color-flame-500: #FF6B1A;
+    --color-flame-600: #EA580C;
+    --color-flame-700: #C2410C;
+
+    --color-obsidian-950: #0C0A09;
+    --color-obsidian-900: #12100E;
+    --color-obsidian-850: #171412;
+    --color-obsidian-800: #1F1A16;
+    --color-obsidian-700: #29231E;
+    --color-obsidian-600: #3A312A;
+}
+
+:root {
+    color-scheme: light;
+    --bg-canvas: #F5F1EC;
+    --bg-sidebar: #FBF9F6;
+    --surface-card: #FFFFFF;
+    --surface-elevated: #F8F4EE;
+    --surface-contrast: #161311;
+    --surface-glass: rgba(255, 255, 255, 0.74);
+    --surface-glass-strong: rgba(255, 255, 255, 0.88);
+    --surface-glass-option: rgba(255, 255, 255, 0.62);
+    --border-subtle: #EAE3DC;
+    --border-strong: #DDD3C9;
+    --border-glass: rgba(23, 20, 18, 0.08);
+    --text-primary: #171412;
+    --text-secondary: #6E655D;
+    --text-muted: #9A8F85;
+    --nav-active-bg: #171412;
+    --nav-active-text: #FFFFFF;
+    --brand-primary: #FF6B1A;
+    --brand-hover: #EA580C;
+    --brand-soft: #FFF1E8;
+    --shadow-bento: 0 10px 30px -12px rgba(23, 20, 18, 0.06), 0 2px 6px -1px rgba(23, 20, 18, 0.03);
+    --shadow-glass: 0 20px 45px -15px rgba(23, 20, 18, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.dark {
+    color-scheme: dark;
+    --bg-canvas: #0C0A09;
+    --bg-sidebar: #12100E;
+    --surface-card: #171412;
+    --surface-elevated: #1F1A16;
+    --surface-contrast: #1E1813;
+    --surface-glass: rgba(25, 21, 18, 0.66);
+    --surface-glass-strong: rgba(19, 16, 14, 0.84);
+    --surface-glass-option: rgba(31, 26, 22, 0.56);
+    --border-subtle: #29231E;
+    --border-strong: #3A312A;
+    --border-glass: rgba(255, 255, 255, 0.09);
+    --text-primary: #FAF7F5;
+    --text-secondary: #A3988E;
+    --text-muted: #756B62;
+    --nav-active-bg: #241E1A;
+    --nav-active-text: #FAF7F5;
+    --brand-primary: #FF6B1A;
+    --brand-hover: #EA580C;
+    --brand-soft: rgba(255, 107, 26, 0.14);
+    --shadow-bento: 0 14px 34px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-glass: 0 24px 54px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+
+body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Finovo Ambient Canvas */
+.lc-canvas {
+    background-color: var(--bg-canvas);
+    background-image:
+        radial-gradient(640px circle at 88% 0%, rgba(255, 107, 26, 0.09), transparent 65%),
+        radial-gradient(520px circle at 10% 100%, rgba(255, 162, 112, 0.06), transparent 65%);
+}
+
+.dark .lc-canvas {
+    background-image:
+        radial-gradient(680px circle at 85% -5%, rgba(255, 107, 26, 0.13), transparent 65%),
+        radial-gradient(560px circle at 10% 95%, rgba(245, 158, 11, 0.07), transparent 68%);
+}
+
+/* Immersive Modern Glass Quiz Mesh Backdrop */
+.lc-quiz-mesh {
+    background-color: var(--bg-canvas);
+    background-image:
+        radial-gradient(760px circle at 15% 10%, rgba(255, 107, 26, 0.16), transparent 60%),
+        radial-gradient(680px circle at 85% 20%, rgba(251, 146, 60, 0.12), transparent 62%),
+        radial-gradient(720px circle at 50% 95%, rgba(245, 158, 11, 0.09), transparent 65%);
+}
+
+.dark .lc-quiz-mesh {
+    background-image:
+        radial-gradient(820px circle at 14% 8%, rgba(255, 107, 26, 0.20), transparent 58%),
+        radial-gradient(700px circle at 88% 18%, rgba(234, 88, 12, 0.14), transparent 60%),
+        radial-gradient(760px circle at 50% 100%, rgba(245, 158, 11, 0.10), transparent 64%);
+}
+
+/* Sidebar & Bento Surfaces */
+.lc-sidebar {
+    background-color: var(--bg-sidebar);
+    border-color: var(--border-subtle);
+}
+
+.bento-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-bento);
+    transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.22s ease;
+}
+
+.bento-elevated {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+}
+
+/* Finovo Signature Hero Contrast Card (Always deep obsidian with warm amber corner glow) */
+.bento-contrast {
+    background-color: #161311;
+    background-image:
+        radial-gradient(320px circle at 95% 10%, rgba(255, 107, 26, 0.34), transparent 68%),
+        radial-gradient(240px circle at 10% 100%, rgba(255, 176, 122, 0.12), transparent 65%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 1.25rem;
+    color: #FAF7F5;
+    box-shadow: 0 18px 40px -14px rgba(12, 10, 9, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Finovo Flame Orange Spotlight Gradient Card */
+.bento-spotlight {
+    background: linear-gradient(145deg, #FF6B1A 0%, #FF8B42 56%, #FFC08E 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 1.25rem;
+    color: #17120E;
+    box-shadow: 0 18px 36px -12px rgba(255, 107, 26, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Modern Glassmorphism Surfaces */
+.glass-panel {
+    background: var(--surface-glass);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--border-glass);
+    border-radius: 1.375rem;
+    box-shadow: var(--shadow-glass);
+}
+
+.glass-hud {
+    background: var(--surface-glass-strong);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid var(--border-glass);
+    box-shadow: var(--shadow-glass);
+}
+
+.glass-option {
+    background: var(--surface-glass-option);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-option:hover {
+    border-color: rgba(255, 107, 26, 0.45);
+    transform: translateY(-1px);
+}
+
+.glass-option.is-selected {
+    background: linear-gradient(135deg, rgba(255, 107, 26, 0.18), rgba(255, 146, 72, 0.08));
+    border-color: #FF6B1A;
+    box-shadow: 0 0 0 1px rgba(255, 107, 26, 0.45), 0 12px 26px -10px rgba(255, 107, 26, 0.28);
+}
+
+.glass-pill {
+    background: var(--surface-glass-option);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    transition: all 0.16s ease;
+}
+
+.glass-pill:hover {
+    border-color: rgba(255, 107, 26, 0.45);
+}
+
+.glass-pill.is-selected {
+    background: #FF6B1A;
+    border-color: #FF6B1A;
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px -6px rgba(255, 107, 26, 0.48);
+}
+
+/* Navigation Pill Helpers */
+.lc-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.16s ease;
+}
+
+.lc-nav-item:hover {
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+}
+
+.lc-nav-item.is-active {
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    font-weight: 600;
+    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.22);
+}
+
+.lc-nav-item.is-active .lc-nav-icon {
+    color: #FF6B1A;
+}
+
+/* Form Controls & Buttons */
+.lc-input {
+    width: 100%;
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.875rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.lc-input::placeholder {
+    color: var(--text-muted);
+}
+
+.lc-input:focus {
+    outline: none;
+    border-color: #FF6B1A;
+    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.18);
+}
+
+.lc-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #FF6B1A 0%, #EA580C 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.2rem;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 22px -8px rgba(255, 107, 26, 0.52);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    cursor: pointer;
+}
+
+.lc-btn-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -8px rgba(255, 107, 26, 0.62);
+}
+
+.lc-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.1rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--border-subtle);
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.lc-btn-secondary:hover {
+    border-color: var(--border-strong);
+    background-color: var(--surface-card);
+}
+
+/* Text Utility Shortcuts */
+.lc-text-primary { color: var(--text-primary); }
+.lc-text-secondary { color: var(--text-secondary); }
+.lc-text-muted { color: var(--text-muted); }
+.lc-border { border-color: var(--border-subtle); }
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #FF6B1A;
 }

@@ -1,34 +1,85 @@
-<section class="bg-[#E9F3F4] py-20">
-    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-10">
-        
-        {{-- Kiri: teks hero --}}
-        <div class="md:w-1/2 space-y-6">
-            <h1 class="text-4xl font-extrabold text-[#00333E] leading-tight">
-                Kuis Fisika Adaptif <br> Berbasis IT
-            </h1>
+<section class="relative overflow-hidden py-12 sm:py-20">
+    <div class="max-w-6xl mx-auto px-6">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+            {{-- Left Copy --}}
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border lc-border bg-[var(--surface-card)] text-xs font-semibold lc-text-secondary shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-flame-500 animate-pulse"></span>
+                    <span>Adaptive 4-Tier Physics Diagnostic & Per-Quiz Standings</span>
+                </div>
 
-            <p class="text-gray-700 max-w-md">
-                LearnCheck membantu Anda memahami konsep fisika dengan cara yang interaktif dan disesuaikan.
-            </p>
+                <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight lc-text-primary leading-[1.12]">
+                    Ukur Pemahaman <span class="text-transparent bg-clip-text bg-gradient-to-r from-flame-500 to-amber-400">Konsep Fisika</span> Secara Adaptif & Presisi.
+                </h1>
 
-            <div class="flex flex-wrap gap-4">
-                <a href="{{ route('login') }}" 
-                   class="px-6 py-2 rounded-md bg-[#2A8E9E] text-white font-medium hover:bg-[#257C8A] transition">
-                    Mulai Kuis
-                </a>
+                <p class="text-base sm:text-lg lc-text-secondary max-w-xl leading-relaxed">
+                    LearnCheck memadukan mesin kuis adaptif berbasis tingkat kesulitan dengan evaluasi diagnostik <strong>4-Tier</strong> serta klasemen <strong>Overall Standing</strong> terpisah di setiap kuis.
+                </p>
 
-                <a href="{{ route('guest.about') }}" 
-                   class="px-6 py-2 rounded-md bg-[#00333E] text-white font-medium hover:bg-[#01262E] transition">
-                    Pelajari Lebih Lanjut
-                </a>
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                    <a href="{{ route('login') }}" class="lc-btn-primary !px-6 !py-3 !text-sm">
+                        <span>Mulai Kuis Sekarang</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
+                        </svg>
+                    </a>
+                    <a href="{{ route('guest.about') }}" class="lc-btn-secondary !px-5 !py-3 !text-sm">
+                        <span>Pelajari Metode 4-Tier</span>
+                    </a>
+                </div>
+
+                {{-- Mini Highlights --}}
+                <div class="grid grid-cols-3 gap-3 pt-4 max-w-lg">
+                    <div class="bento-card p-3.5">
+                        <p class="text-xl font-extrabold text-flame-500">4-Tier</p>
+                        <p class="text-xs lc-text-secondary mt-0.5">Konsep + Alasan + Keyakinan</p>
+                    </div>
+                    <div class="bento-card p-3.5">
+                        <p class="text-xl font-extrabold lc-text-primary">Adaptif</p>
+                        <p class="text-xs lc-text-secondary mt-0.5">Level Mudah · Sedang · Sulit</p>
+                    </div>
+                    <div class="bento-card p-3.5">
+                        <p class="text-xl font-extrabold text-emerald-500">Per-Kuis</p>
+                        <p class="text-xs lc-text-secondary mt-0.5">Overall Standing Adil</p>
+                    </div>
+                </div>
             </div>
-        </div>
 
-        {{-- Kanan: ilustrasi hero --}}
-        <div class="md:w-1/2 flex justify-center">
-            <img src="{{ asset('images/hero-learncheck.png') }}" 
-                 alt="Ilustrasi Kuis Fisika Adaptif" 
-                 class="max-w-md w-full rounded-md drop-shadow-lg">
+            {{-- Right Finovo Bento Preview Showcase --}}
+            <div class="lg:col-span-5">
+                <div class="glass-panel p-5 sm:p-6 space-y-4 relative">
+                    {{-- Signature Dark Contrast Metric Card --}}
+                    <div class="bento-contrast p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-medium text-stone-300">Skor Diagnostik 4-Tier</span>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/25">
+                                Paham Benar (Master)
+                            </span>
+                        </div>
+                        <div class="flex items-end justify-between">
+                            <div>
+                                <p class="text-4xl font-extrabold tracking-tight text-white">92.4<span class="text-xl text-stone-400">%</span></p>
+                                <p class="text-xs text-stone-400 mt-1">Rata-rata 2.77 / 3.00 · 1st Standing 👑</p>
+                            </div>
+                            <img src="{{ asset('images/hero-learncheck.png') }}" alt="Ilustrasi LearnCheck" class="w-20 h-20 object-contain drop-shadow-md">
+                        </div>
+                    </div>
+
+                    {{-- 2 Mini Bento Cards --}}
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <div class="bento-spotlight p-4">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-900/75">Ruang Ujian</p>
+                            <p class="text-lg font-extrabold text-stone-950 mt-1">Modern Glass</p>
+                            <p class="text-xs text-stone-900/80 mt-0.5">Fokus penuh + Exam Guard</p>
+                        </div>
+                        <div class="bento-card p-4">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider lc-text-muted">Overall Standing</p>
+                            <p class="text-lg font-extrabold lc-text-primary mt-1">Podium Top 3</p>
+                            <p class="text-xs lc-text-secondary mt-0.5">Terpisah untuk tiap kuis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>

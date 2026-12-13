@@ -1,17 +1,12 @@
 @extends('layouts.mahasiswa')
+@section('title', 'Ruang Ujian Modern Glass — ' . ($quiz->title ?? 'LearnCheck'))
 
 @section('content')
-<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-6 px-6 py-10">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
+    {{-- Floating Glass HUD (Timer, Progress, Topic, Identity, Theme Switch) --}}
+    @include('partials.mahasiswa.kerjakan-sidebar')
 
-    {{-- 🧍 SIDEBAR (profil + timer + info topik) --}}
-    <div class="md:col-span-1">
-        @include('partials.mahasiswa.kerjakan-sidebar')
-    </div>
-
-    {{-- 📖 KONTEN SOAL --}}
-    <div class="md:col-span-3 w-full">
-        @include('partials.mahasiswa.kerjakan-question')
-    </div>
-
+    {{-- Interactive 4-Tier Modern Glass Question Workspace --}}
+    @include('partials.mahasiswa.kerjakan-question')
 </div>
 @endsection

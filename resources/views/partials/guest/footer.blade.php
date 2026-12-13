@@ -1,29 +1,30 @@
-<footer class="bg-white text-gray-700">
-    <div class="max-w-6xl mx-auto px-6 pt-10 pb-6">
-        {{-- Logo & teks deskripsi --}}
-        <div class="flex flex-col md:flex-row justify-between items-start gap-8">
-            <div>
-                <div class="flex items-center space-x-2 mb-3">
-                    <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="w-6 h-6">
-                    <span class="font-semibold text-lg text-[#00333E]">LearnCheck</span>
+<footer class="border-t lc-border bg-[var(--bg-sidebar)] mt-16">
+    <div class="max-w-6xl mx-auto px-6 py-10">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+            <div class="space-y-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-flame-500 to-flame-700 flex items-center justify-center">
+                        <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="w-4 h-4 brightness-0 invert">
+                    </div>
+                    <span class="font-bold text-lg lc-text-primary">LearnCheck</span>
                 </div>
-                <p class="text-sm text-gray-600">Kuis Adaptif Fisika Berbasis IT</p>
+                <p class="text-sm lc-text-secondary max-w-sm">
+                    Platform Ujian Diagnostik Fisika Adaptif 4-Tier untuk memetakan pemahaman konsep dan miskonsepsi secara presisi.
+                </p>
             </div>
 
-            <div class="flex space-x-6 text-sm text-gray-700">
-                <a href="{{ route('guest.home') }}" class="hover:text-[#2A8E9E]">Beranda</a>
-                <a href="{{ route('guest.about') }}" class="hover:text-[#2A8E9E]">Tentang</a>
-                <a href="{{ route('login') }}" class="hover:text-[#2A8E9E]">Masuk kuis </a>
+            <div class="flex flex-wrap gap-6 text-sm font-medium lc-text-secondary">
+                <a href="{{ route('guest.home') }}" class="hover:text-flame-500 transition">Beranda</a>
+                <a href="{{ route('guest.about') }}" class="hover:text-flame-500 transition">Tentang</a>
+                <a href="{{ route('login') }}" class="hover:text-flame-500 transition">Masuk Kuis</a>
+                <a href="{{ route('register') }}" class="hover:text-flame-500 transition">Registrasi</a>
+                <a href="{{ route('dosen.login') }}" class="hover:text-flame-500 transition">Panel Dosen</a>
             </div>
         </div>
-    </div>
 
-    {{-- Tambahkan jarak sebelum garis --}}
-    <hr class="border-gray-300 my-4 md:my-6">
-
-    {{-- Bagian bawah --}}
-    <div class="max-w-6xl mx-auto px-6 pb-6 flex justify-between text-sm text-gray-500">
-        <p>©2025 Muhammad Luqman</p>
-        <p>© 2025 LearnCheck. All rights reserved.</p>
+        <div class="border-t lc-border mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs lc-text-muted">
+            <p>© {{ date('Y') }} Muhammad Luqman · Sistem Informasi Universitas Mulawarman</p>
+            <p>LearnCheck Adaptive 4-Tier Diagnostic Engine · All rights reserved.</p>
+        </div>
     </div>
 </footer>

@@ -1,30 +1,31 @@
-{{-- filepath: resources/views/partials/guest/reset-form.blade.php --}}
-<section class="bg-[#E9F3F4] py-20">
-    <div class="max-w-3xl mx-auto bg-white rounded-lg shadow-sm p-10 md:p-14">
+<section class="py-12 sm:py-20 px-4 sm:px-6">
+    <div class="max-w-md mx-auto bento-card p-8 sm:p-10 space-y-6">
+        <div class="text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-flame-500/15 border border-flame-500/25 flex items-center justify-center mx-auto text-flame-500">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-extrabold lc-text-primary">Atur Password Baru</h1>
+            <p class="text-sm lc-text-secondary">
+                Masukkan password baru Anda. Tautan pemulihan berlaku selama 10 menit.
+            </p>
+        </div>
 
-        <h2 class="text-2xl font-bold text-center text-[#00333E] mb-4">
-            Reset Password
-        </h2>
-        <p class="text-sm text-gray-600 text-center mb-6">
-            Masukkan password baru Anda. Link reset berlaku 10 menit.
-        </p>
-
-        {{-- Flash messages --}}
         @if (session('success'))
-            <div class="mb-5 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-500">
                 {{ session('success') }}
             </div>
         @endif
         @if (session('error'))
-            <div class="mb-5 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
                 {{ session('error') }}
             </div>
         @endif
 
-        {{-- Validation errors --}}
         @if ($errors->any())
-            <div class="mb-5 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                <ul class="list-disc pl-5 text-sm">
+            <div class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-500">
+                <ul class="list-disc pl-5 space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -32,60 +33,51 @@
             </div>
         @endif
 
-        {{-- Reset form --}}
-        <form action="{{ route('password.update', [], false) }}" method="POST" class="space-y-5">
+        <form action="{{ route('password.update', [], false) }}" method="POST" class="space-y-4">
             @csrf
 
-            {{-- hidden token & nim --}}
             <input type="hidden" name="token" value="{{ old('token', request()->query('token')) }}">
             <input type="hidden" name="nim" value="{{ old('nim', request()->query('nim')) }}">
 
-            {{-- show nim (readonly) --}}
             <div>
-                <label for="nim_display" class="block text-sm font-semibold text-gray-700 mb-1">NIM</label>
+                <label for="nim_display" class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">NIM / NISN</label>
                 <input type="text" id="nim_display"
-                       class="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-100 cursor-not-allowed"
+                       class="lc-input opacity-75 cursor-not-allowed"
                        value="{{ old('nim', request()->query('nim')) }}" readonly>
             </div>
 
-            {{-- password --}}
             <div>
-                <label for="password" class="block text-sm font-semibold text-gray-700 mb-1">Password Baru</label>
+                <label for="password" class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Password Baru</label>
                 <input type="password" name="password" id="password"
-                       class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#2A8E9E]"
+                       class="lc-input"
                        placeholder="Minimal 8 karakter" required>
-                @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                @error('password') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            {{-- confirm --}}
             <div>
-                <label for="password_confirmation" class="block text-sm font-semibold text-gray-700 mb-1">Konfirmasi Password</label>
+                <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Konfirmasi Password</label>
                 <input type="password" name="password_confirmation" id="password_confirmation"
-                       class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#2A8E9E]"
-                       placeholder="Ulangi password" required>
+                       class="lc-input"
+                       placeholder="Ulangi password baru" required>
             </div>
 
-            {{-- optional show password --}}
-            <div class="flex items-center gap-2">
-                <input type="checkbox" id="show_pw" class="h-4 w-4">
-                <label for="show_pw" class="text-sm text-gray-700">Tampilkan password</label>
-            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs lc-text-secondary">
+                <input type="checkbox" id="show_pw" class="rounded border-stone-400 text-flame-500 focus:ring-flame-500">
+                <span>Tampilkan password</span>
+            </label>
 
-            {{-- submit --}}
-            <div>
-                <button type="submit"
-                        class="w-full bg-[#2A8E9E] text-white font-semibold py-2 rounded-md hover:bg-[#257C8A] transition">
-                    Simpan Password Baru
-                </button>
-            </div>
+            <button type="submit" class="lc-btn-primary w-full !py-2.5">
+                <span>Simpan Password Baru</span>
+            </button>
 
-            <div class="text-center mt-3 text-sm">
-                <a href="{{ route('login') }}" class="text-[#2A8E9E] underline">Kembali ke Login</a>
+            <div class="text-center pt-1">
+                <a href="{{ route('login') }}" class="text-xs font-semibold text-flame-500 hover:underline">
+                    ← Kembali ke Halaman Login
+                </a>
             </div>
         </form>
     </div>
 
-    {{-- small JS for show password --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const show = document.getElementById('show_pw');

@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 text: "Anda tidak dapat meninggalkan halaman kuis sebelum menyelesaikannya.",
                 icon: "warning",
                 confirmButtonText: "Mengerti",
-                confirmButtonColor: "#2A8E9E",
+                confirmButtonColor: "#FF6B1A",
                 allowOutsideClick: false,
                 allowEscapeKey: false,
             });
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     title: "🚫 Jangan berpindah tab!",
                     text: `Anda telah berpindah tab sebanyak ${tabWarningCount} dari ${maxWarnings} kesempatan.`,
                     confirmButtonText: "Saya mengerti",
-                    confirmButtonColor: "#2A8E9E",
+                    confirmButtonColor: "#FF6B1A",
                     allowOutsideClick: false,
                     allowEscapeKey: false,
                 });

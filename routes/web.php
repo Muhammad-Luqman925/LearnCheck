@@ -12,12 +12,14 @@ use App\Http\Controllers\Dosen\MajorController as DosenMajorController;
 use App\Http\Controllers\Dosen\QuestionController as DosenQuestionController;
 use App\Http\Controllers\Dosen\QuizController as DosenQuizController;
 use App\Http\Controllers\Dosen\QuizSessionController as DosenQuizSessionController;
+use App\Http\Controllers\Dosen\StandingController as DosenStandingController;
 use App\Http\Controllers\Dosen\TopicController as DosenTopicController;
 use App\Http\Controllers\Guest\GuestController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\GuideController;
 use App\Http\Controllers\Mahasiswa\KuisController;
 use App\Http\Controllers\Mahasiswa\ResultController;
+use App\Http\Controllers\Mahasiswa\StandingController as MahasiswaStandingController;
 use App\Models\ClassModel;
 use Illuminate\Support\Facades\Route;
 
@@ -61,6 +63,10 @@ Route::prefix('dashboard')->name('dosen.')->group(function () {
 
         // Dashboard Analitik
         Route::get('/', [DosenDashboardController::class, 'index'])->name('dashboard');
+
+        // Overall Standing per Kuis
+        Route::get('standings', [DosenStandingController::class, 'index'])->name('standings.index');
+        Route::get('standings/export', [DosenStandingController::class, 'export'])->name('standings.export');
 
         // Bank Soal: Topik
         Route::resource('topics', DosenTopicController::class)->except(['show']);
@@ -123,6 +129,7 @@ Route::prefix('mahasiswa')
         Route::get('/hasil-kuis/{session}', [ResultController::class, 'show'])->name('mahasiswa.hasil-kuis.detail');
         Route::get('/hasil-kuis/{session}/cetak', [ResultController::class, 'exportPdf'])->name('mahasiswa.hasil-kuis.cetak');
 
+        Route::get('/standings', [MahasiswaStandingController::class, 'index'])->name('mahasiswa.standings');
         Route::get('/panduan', [GuideController::class, 'index'])->name('mahasiswa.panduan');
     });
 

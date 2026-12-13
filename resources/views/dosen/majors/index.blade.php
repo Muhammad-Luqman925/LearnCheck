@@ -4,43 +4,45 @@
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
     <form method="GET" class="flex gap-2">
         <input type="text" name="search" value="{{ $search }}" placeholder="Cari jurusan..."
-               class="rounded-lg border border-slate-300 px-3.5 py-2 text-sm w-64">
-        <button class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium">Cari</button>
+               class="lc-input w-64">
+        <button type="submit" class="lc-btn-secondary">Cari</button>
     </form>
-    <a href="{{ route('dosen.majors.create') }}" class="px-4 py-2 rounded-lg bg-[#2A8E9E] hover:bg-[#237a88] text-white text-sm font-semibold text-center">
-        + Tambah Jurusan
+    <a href="{{ route('dosen.majors.create') }}" class="lc-btn-primary">
+        <span>+ Tambah Jurusan</span>
     </a>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
-    <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
-            <tr>
-                <th class="px-4 py-3 font-semibold">ID</th>
-                <th class="px-4 py-3 font-semibold">Nama Jurusan</th>
-                <th class="px-4 py-3 font-semibold text-center">Jumlah Kelas</th>
-                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse ($majors as $m)
+<div class="bento-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-[var(--surface-elevated)] border-b lc-border text-xs uppercase tracking-wider lc-text-muted">
                 <tr>
-                    <td class="px-4 py-3 text-slate-500">{{ $m->id }}</td>
-                    <td class="px-4 py-3 font-semibold text-slate-900">{{ $m->name }}</td>
-                    <td class="px-4 py-3 text-center">{{ $m->classes_count }}</td>
-                    <td class="px-4 py-3 text-right space-x-2">
-                        <a href="{{ route('dosen.majors.edit', $m) }}" class="text-[#2A8E9E] hover:underline font-medium">Ubah</a>
-                        <form method="POST" action="{{ route('dosen.majors.destroy', $m) }}" class="inline" onsubmit="return confirm('Hapus jurusan ini?')">
-                            @csrf @method('DELETE')
-                            <button class="text-red-600 hover:underline font-medium">Hapus</button>
-                        </form>
-                    </td>
+                    <th class="px-5 py-3.5 font-semibold w-20">ID</th>
+                    <th class="px-5 py-3.5 font-semibold">Nama Jurusan / Program Studi</th>
+                    <th class="px-5 py-3.5 font-semibold text-center">Jumlah Kelas</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
                 </tr>
-            @empty
-                <tr><td colspan="4" class="px-4 py-8 text-center text-slate-400">Belum ada data jurusan.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody class="divide-y lc-border">
+                @forelse ($majors as $m)
+                    <tr class="hover:bg-[var(--surface-elevated)]/60 transition">
+                        <td class="px-5 py-3.5 lc-text-muted font-mono text-xs">#{{ $m->id }}</td>
+                        <td class="px-5 py-3.5 font-bold lc-text-primary">{{ $m->name }}</td>
+                        <td class="px-5 py-3.5 text-center font-semibold lc-text-primary">{{ $m->classes_count }}</td>
+                        <td class="px-5 py-3.5 text-right space-x-2.5">
+                            <a href="{{ route('dosen.majors.edit', $m) }}" class="text-flame-500 hover:underline font-semibold text-xs">Ubah</a>
+                            <form method="POST" action="{{ route('dosen.majors.destroy', $m) }}" class="inline" onsubmit="return confirm('Hapus jurusan ini?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="text-red-500 hover:underline font-semibold text-xs cursor-pointer">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="px-5 py-10 text-center lc-text-secondary">Belum ada data jurusan.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <div>{{ $majors->links() }}</div>

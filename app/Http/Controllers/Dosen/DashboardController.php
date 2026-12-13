@@ -11,6 +11,7 @@ use App\Models\QuizSession;
 use App\Models\Topic;
 use App\Models\User;
 use App\Services\DiagnosticScoringService;
+use App\Services\QuizStandingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -62,6 +63,8 @@ class DashboardController extends Controller
             'Miskonsepsi Kuat' => 0,
         ];
 
+        $masteryAccumulator = [];
+
         foreach ($sessions as $session) {
             $count = $session->answers->count();
             if ($count === 0) {
@@ -70,12 +73,30 @@ class DashboardController extends Controller
 
             $totalScore = $session->answers->sum(fn ($ans) => DiagnosticScoringService::calculateScore($ans));
             $avg = $totalScore / $count;
+            $masteryAccumulator[] = ($avg / 3.0) * 100;
             $label = DiagnosticScoringService::classifyAverage($avg)['short'];
 
             if (isset($categoryCounts[$label])) {
                 $categoryCounts[$label]++;
             }
         }
+
+        $stats['completed_sessions'] = $sessions->count();
+        $stats['avg_mastery'] = count($masteryAccumulator) > 0
+            ? round(array_sum($masteryAccumulator) / count($masteryAccumulator), 1)
+            : 0.0;
+
+        $spotlightQuiz = $quizId
+            ? $quizzes->firstWhere('id', (int) $quizId)
+            : $quizzes->first();
+
+        $topStandings = $spotlightQuiz
+            ? QuizStandingService::getStandingsForQuiz((int) $spotlightQuiz->id, [
+                'university' => $university,
+                'major_id' => $majorId,
+                'class_id' => $classId,
+            ])->take(5)
+            : collect();
 
         // 4. Tingkat Kesulitan Mahasiswa per Topik — 1 SQL GROUP BY (Zero N+1!)
         $difficultyRows = DB::table('topics')
@@ -122,6 +143,8 @@ class DashboardController extends Controller
             ],
             'categoryCounts' => $categoryCounts,
             'topicDifficulty' => $topicDifficulty,
+            'spotlightQuiz' => $spotlightQuiz,
+            'topStandings' => $topStandings,
         ]);
     }
 }

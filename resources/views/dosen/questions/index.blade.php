@@ -1,86 +1,88 @@
-@extends('layouts.dosen', ['title' => 'Kumpulan Soal', 'header' => 'Kumpulan Soal'])
+@extends('layouts.dosen', ['title' => 'Kumpulan Soal', 'header' => 'Bank Soal Diagnostik 4-Tier'])
 
 @section('content')
-<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-    <form method="GET" class="flex flex-wrap gap-2">
+<div class="bento-card p-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <form method="GET" class="flex flex-wrap gap-2.5">
         <input type="text" name="search" value="{{ $search }}" placeholder="Cari kode / pertanyaan..."
-               class="rounded-lg border border-slate-300 px-3 py-2 text-sm w-56">
-        <select name="topic_id" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+               class="lc-input w-full sm:w-56 !py-2">
+        <select name="topic_id" class="lc-input w-full sm:w-48 !py-2">
             <option value="">Semua Topik</option>
             @foreach ($topics as $t)
                 <option value="{{ $t->id }}" @selected((string)$topicId === (string)$t->id)>{{ $t->name }}</option>
             @endforeach
         </select>
-        <select name="difficulty" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <select name="difficulty" class="lc-input w-full sm:w-44 !py-2">
             <option value="">Semua Kesulitan</option>
             @foreach (['mudah' => 'Mudah', 'sedang' => 'Sedang', 'sulit' => 'Sulit'] as $k => $v)
                 <option value="{{ $k }}" @selected($difficulty === $k)>{{ $v }}</option>
             @endforeach
         </select>
-        <button class="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm font-medium">Filter</button>
+        <button type="submit" class="lc-btn-secondary !py-2">Filter</button>
     </form>
 
-    <div class="flex gap-2">
-        <a href="{{ route('dosen.questions.import') }}" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
-            📥 Import Excel
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('dosen.questions.import') }}" class="lc-btn-secondary !py-2">
+            <span>📥 Import Excel</span>
         </a>
-        <a href="{{ route('dosen.questions.create') }}" class="px-4 py-2 rounded-lg bg-[#2A8E9E] hover:bg-[#237a88] text-white text-sm font-semibold">
-            + Tambah Soal
+        <a href="{{ route('dosen.questions.create') }}" class="lc-btn-primary !py-2">
+            <span>+ Tambah Soal</span>
         </a>
     </div>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-x-auto">
-    <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
-            <tr>
-                <th class="px-4 py-3 font-semibold">Kode</th>
-                <th class="px-4 py-3 font-semibold">Topik</th>
-                <th class="px-4 py-3 font-semibold">Pertanyaan</th>
-                <th class="px-4 py-3 font-semibold text-center">Kesulitan</th>
-                <th class="px-4 py-3 font-semibold text-center">Aktif</th>
-                <th class="px-4 py-3 font-semibold text-right">Aksi</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-            @forelse ($questions as $q)
-                @php
-                    $diffClass = match($q->difficulty) {
-                        'mudah' => 'bg-emerald-100 text-emerald-700',
-                        'sedang' => 'bg-amber-100 text-amber-700',
-                        'sulit' => 'bg-red-100 text-red-700',
-                        default => 'bg-slate-100 text-slate-700',
-                    };
-                @endphp
-                <tr class="hover:bg-slate-50/70">
-                    <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">{{ $q->name ?: '-' }}</td>
-                    <td class="px-4 py-3 text-slate-700 whitespace-nowrap">{{ $q->topic?->name ?? '-' }}</td>
-                    <td class="px-4 py-3 text-slate-600 max-w-md truncate">{{ $q->question_text }}</td>
-                    <td class="px-4 py-3 text-center">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $diffClass }}">{{ ucfirst($q->difficulty) }}</span>
-                    </td>
-                    <td class="px-4 py-3 text-center">
-                        <form method="POST" action="{{ route('dosen.questions.toggle', $q) }}">
-                            @csrf @method('PATCH')
-                            <button class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $q->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
-                                {{ $q->is_active ? 'Aktif' : 'Nonaktif' }}
-                            </button>
-                        </form>
-                    </td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                        <a href="{{ route('dosen.questions.edit', $q) }}" class="text-[#2A8E9E] hover:underline font-medium">Ubah</a>
-                        <form method="POST" action="{{ route('dosen.questions.destroy', $q) }}" class="inline"
-                              onsubmit="return confirm('Hapus soal ini?')">
-                            @csrf @method('DELETE')
-                            <button class="text-red-600 hover:underline font-medium">Hapus</button>
-                        </form>
-                    </td>
+<div class="bento-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-[var(--surface-elevated)] border-b lc-border text-xs uppercase tracking-wider lc-text-muted">
+                <tr>
+                    <th class="px-5 py-3.5 font-semibold">Kode</th>
+                    <th class="px-5 py-3.5 font-semibold">Topik</th>
+                    <th class="px-5 py-3.5 font-semibold">Pertanyaan</th>
+                    <th class="px-5 py-3.5 font-semibold text-center">Kesulitan</th>
+                    <th class="px-5 py-3.5 font-semibold text-center">Aktif</th>
+                    <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
                 </tr>
-            @empty
-                <tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada soal.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody class="divide-y lc-border">
+                @forelse ($questions as $q)
+                    @php
+                        $diffClass = match($q->difficulty) {
+                            'mudah' => 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25',
+                            'sedang' => 'bg-amber-500/15 text-amber-500 border-amber-500/25',
+                            'sulit' => 'bg-red-500/15 text-red-500 border-red-500/25',
+                            default => 'bg-stone-500/15 lc-text-secondary border-stone-500/20',
+                        };
+                    @endphp
+                    <tr class="hover:bg-[var(--surface-elevated)]/60 transition">
+                        <td class="px-5 py-3.5 font-mono text-xs font-bold lc-text-primary whitespace-nowrap">{{ $q->name ?: '-' }}</td>
+                        <td class="px-5 py-3.5 font-semibold lc-text-primary whitespace-nowrap">{{ $q->topic?->name ?? '-' }}</td>
+                        <td class="px-5 py-3.5 lc-text-secondary max-w-md truncate">{{ $q->question_text }}</td>
+                        <td class="px-5 py-3.5 text-center">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border {{ $diffClass }}">{{ ucfirst($q->difficulty) }}</span>
+                        </td>
+                        <td class="px-5 py-3.5 text-center">
+                            <form method="POST" action="{{ route('dosen.questions.toggle', $q) }}">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="px-2.5 py-0.5 rounded-full text-xs font-semibold border cursor-pointer {{ $q->is_active ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/25' : 'bg-red-500/15 text-red-500 border-red-500/25' }}">
+                                    {{ $q->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </button>
+                            </form>
+                        </td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                            <a href="{{ route('dosen.questions.edit', $q) }}" class="text-flame-500 hover:underline font-semibold text-xs">Ubah</a>
+                            <form method="POST" action="{{ route('dosen.questions.destroy', $q) }}" class="inline"
+                                  onsubmit="return confirm('Hapus soal ini?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="text-red-500 hover:underline font-semibold text-xs cursor-pointer">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="px-5 py-10 text-center lc-text-secondary">Belum ada butir soal.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 
 <div>{{ $questions->links() }}</div>

@@ -7,6 +7,7 @@ use App\Models\QuizSession;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Services\DiagnosticScoringService;
+use App\Services\QuizStandingService;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ResultController extends Controller
@@ -17,23 +18,50 @@ class ResultController extends Controller
     public function index()
     {
         $userId = auth()->id() ?? session('mahasiswa_id');
+        $standingsByQuiz = $userId
+            ? QuizStandingService::getUserStandingsSummary((int) $userId)['by_quiz']
+            : [];
 
         $sessions = QuizSession::where('user_id', $userId)
             ->with(['quiz', 'answers'])
             ->orderByDesc('created_at')
             ->get()
-            ->map(function ($session) {
+            ->map(function ($session) use ($standingsByQuiz) {
                 $jumlahPertanyaan = $session->answers->count();
+                $avgScore = 0.0;
+                $mastery = 0.0;
+                $category = '-';
+                $categoryColor = 'gray';
+
+                if ($jumlahPertanyaan > 0) {
+                    $sum = $session->answers->sum(fn ($a) => DiagnosticScoringService::calculateScore($a));
+                    $avgScore = round($sum / $jumlahPertanyaan, 2);
+                    $mastery = round(($avgScore / 3.0) * 100, 1);
+                    $cls = DiagnosticScoringService::classifyAverage($avgScore);
+                    $category = $cls['short'];
+                    $categoryColor = $cls['tailwind'];
+                }
 
                 $status = $session->finished_at ? 'Selesai' : 'Sedang Berlangsung';
                 $statusColor = $session->finished_at ? 'green' : 'yellow';
+                $rankInfo = $session->quiz_id ? ($standingsByQuiz[(int) $session->quiz_id] ?? null) : null;
 
                 return [
                     'id' => $session->id,
-                    'tanggal' => $session->created_at->format('d-m-Y'),
+                    'quiz_id' => $session->quiz_id,
+                    'judul' => $session->quiz?->title ?? 'Kuis Diagnostik',
+                    'tanggal' => $session->created_at->format('d M Y'),
                     'jumlah_pertanyaan' => $jumlahPertanyaan,
                     'status' => $status,
                     'status_color' => $statusColor,
+                    'is_finished' => ! is_null($session->finished_at),
+                    'average_score' => $avgScore,
+                    'mastery_percent' => $mastery,
+                    'category' => $category,
+                    'category_color' => $categoryColor,
+                    'durasi' => $session->finished_at ? DiagnosticScoringService::formatDuration($session) : '-',
+                    'rank' => $rankInfo['rank'] ?? null,
+                    'total_participants' => $rankInfo['total_participants'] ?? null,
                 ];
             });
 

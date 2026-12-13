@@ -1,35 +1,34 @@
 @extends('layouts.dosen', ['title' => $topic->exists ? 'Ubah Topik' : 'Tambah Topik', 'header' => $topic->exists ? 'Ubah Topik' : 'Tambah Topik'])
 
 @section('content')
-<div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
+<div class="max-w-2xl bento-card p-6 sm:p-8">
     <form method="POST" action="{{ $topic->exists ? route('dosen.topics.update', $topic) : route('dosen.topics.store') }}" class="space-y-4">
         @csrf
         @if ($topic->exists) @method('PUT') @endif
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Topik *</label>
-            <input type="text" name="name" value="{{ old('name', $topic->name) }}" required
-                   class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Nama Topik *</label>
+            <input type="text" name="name" value="{{ old('name', $topic->name) }}" required class="lc-input" placeholder="Contoh: Hukum Newton">
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi Topik</label>
-            <textarea name="description" rows="3" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">{{ old('description', $topic->description) }}</textarea>
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Deskripsi Topik</label>
+            <textarea name="description" rows="3" class="lc-input" placeholder="Ringkasan ruang lingkup materi...">{{ old('description', $topic->description) }}</textarea>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Feedback Umum</label>
-            <textarea name="feedback" rows="3" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">{{ old('feedback', $topic->feedback) }}</textarea>
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Feedback Umum</label>
+            <textarea name="feedback" rows="3" class="lc-input" placeholder="Catatan penguatan konsep untuk mahasiswa...">{{ old('feedback', $topic->feedback) }}</textarea>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $topic->is_active)) class="rounded border-slate-300 text-[#2A8E9E]">
+        <label class="inline-flex items-center gap-2 text-sm lc-text-primary cursor-pointer pt-1">
+            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $topic->exists ? $topic->is_active : true)) class="rounded border-stone-400 text-flame-500 focus:ring-flame-500">
             <span>Aktifkan Topik Ini</span>
         </label>
 
-        <div class="flex gap-3 pt-2">
-            <button type="submit" class="px-5 py-2 rounded-lg bg-[#2A8E9E] hover:bg-[#237a88] text-white text-sm font-semibold">Simpan</button>
-            <a href="{{ route('dosen.topics.index') }}" class="px-5 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm">Batal</a>
+        <div class="flex gap-3 pt-3">
+            <button type="submit" class="lc-btn-primary">Simpan Topik</button>
+            <a href="{{ route('dosen.topics.index') }}" class="lc-btn-secondary">Batal</a>
         </div>
     </form>
 </div>

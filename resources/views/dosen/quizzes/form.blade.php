@@ -1,58 +1,58 @@
-@extends('layouts.dosen', ['title' => $quiz->exists ? 'Ubah Kuis' : 'Buat Kuis', 'header' => $quiz->exists ? 'Ubah Kuis' : 'Buat Kuis'])
+@extends('layouts.dosen', ['title' => $quiz->exists ? 'Ubah Kuis' : 'Buat Kuis', 'header' => $quiz->exists ? 'Ubah Konfigurasi Kuis' : 'Buat Kuis Baru'])
 
 @section('content')
-<div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 shadow-xs">
-    <form method="POST" action="{{ $quiz->exists ? route('dosen.quizzes.update', $quiz) : route('dosen.quizzes.store') }}" class="space-y-4">
+<div class="max-w-2xl bento-card p-6 sm:p-8">
+    <form method="POST" action="{{ $quiz->exists ? route('dosen.quizzes.update', $quiz) : route('dosen.quizzes.store') }}" class="space-y-5">
         @csrf
         @if ($quiz->exists) @method('PUT') @endif
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Judul Kuis *</label>
-            <input type="text" name="title" value="{{ old('title', $quiz->title) }}" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Judul Kuis *</label>
+            <input type="text" name="title" value="{{ old('title', $quiz->title) }}" required class="lc-input" placeholder="Contoh: Evaluasi Mekanika & Dinamika">
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
-            <textarea name="description" rows="2" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">{{ old('description', $quiz->description) }}</textarea>
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Deskripsi</label>
+            <textarea name="description" rows="2" class="lc-input" placeholder="Instruksi singkat untuk peserta...">{{ old('description', $quiz->description) }}</textarea>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Durasi (menit) *</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Durasi Pengerjaan (Menit) *</label>
                 <input type="number" name="duration_minutes" min="1" max="180" required
-                       value="{{ old('duration_minutes', $quiz->duration ? round($quiz->duration / 60) : 10) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm">
+                       value="{{ old('duration_minutes', $quiz->duration ? round($quiz->duration / 60) : 15) }}"
+                       class="lc-input">
             </div>
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Kode Akses (opsional)</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-1.5">Kode Akses (Opsional)</label>
                 <input type="text" name="access_code" maxlength="20" value="{{ old('access_code', $quiz->access_code) }}"
-                       placeholder="Kosongkan untuk otomatis"
-                       class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm uppercase font-mono">
+                       placeholder="Kosongkan untuk kode otomatis"
+                       class="lc-input uppercase font-mono">
             </div>
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-slate-700 mb-2">Pilih Topik *</label>
+            <label class="block text-xs font-semibold uppercase tracking-wider lc-text-secondary mb-2">Pilih Topik yang Diujikan *</label>
             @php $checkedTopics = old('topics', $selectedTopics); @endphp
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto p-3 rounded-lg border border-slate-200 bg-slate-50/50">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto p-4 bento-elevated">
                 @foreach ($topics as $t)
-                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <label class="flex items-center gap-2.5 text-sm lc-text-primary cursor-pointer">
                         <input type="checkbox" name="topics[]" value="{{ $t->id }}" @checked(in_array($t->id, $checkedTopics))
-                               class="rounded border-slate-300 text-[#2A8E9E]">
+                               class="rounded border-stone-400 text-flame-500 focus:ring-flame-500">
                         <span>{{ $t->name }}</span>
                     </label>
                 @endforeach
             </div>
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $quiz->is_active)) class="rounded border-slate-300 text-[#2A8E9E]">
-            <span>Aktifkan Kuis Ini</span>
+        <label class="inline-flex items-center gap-2 text-sm lc-text-primary cursor-pointer">
+            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $quiz->exists ? $quiz->is_active : true)) class="rounded border-stone-400 text-flame-500 focus:ring-flame-500">
+            <span>Aktifkan Kuis Ini di Katalog Peserta</span>
         </label>
 
         <div class="flex gap-3 pt-2">
-            <button type="submit" class="px-5 py-2 rounded-lg bg-[#2A8E9E] hover:bg-[#237a88] text-white text-sm font-semibold">Simpan</button>
-            <a href="{{ route('dosen.quizzes.index') }}" class="px-5 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm">Batal</a>
+            <button type="submit" class="lc-btn-primary">Simpan Kuis</button>
+            <a href="{{ route('dosen.quizzes.index') }}" class="lc-btn-secondary">Batal</a>
         </div>
     </form>
 </div>
