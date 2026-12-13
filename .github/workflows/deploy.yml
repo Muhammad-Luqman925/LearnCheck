@@ -38,6 +38,22 @@ jobs:
       - name: Checkout repository
         if: steps.check-secrets.outputs.configured == 'true'
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect dependency changes (upload vendor.zip only when needed)
+        if: steps.check-secrets.outputs.configured == 'true'
+        id: deps
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "upload_vendor=true" >> $GITHUB_OUTPUT
+          elif git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^composer\.(json|lock)$'; then
+            echo "upload_vendor=true" >> $GITHUB_OUTPUT
+          elif ! git rev-parse HEAD~1 >/dev/null 2>&1; then
+            echo "upload_vendor=true" >> $GITHUB_OUTPUT
+          else
+            echo "upload_vendor=false" >> $GITHUB_OUTPUT
+          fi
 
       - name: Setup PHP 8.3
         if: steps.check-secrets.outputs.configured == 'true'
@@ -84,15 +100,27 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_APP_DIR: ${{ secrets.FTP_APP_DIR || '/learncheck/' }}
           FTP_PUBLIC_DIR: ${{ secrets.FTP_PUBLIC_DIR || '/public_html/' }}
+          UPLOAD_VENDOR: ${{ steps.deps.outputs.upload_vendor }}
         run: |
-          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
-          set ftp:ssl-allow true
-          set ssl:verify-certificate no
-          set net:timeout 30
-          set net:max-retries 3
-          set net:reconnect-interval-base 5
+          VENDOR_EXCLUDE=""
+          if [ "$UPLOAD_VENDOR" != "true" ]; then
+            VENDOR_EXCLUDE="--exclude-glob vendor.zip"
+            echo "composer.json/lock tidak berubah -> vendor.zip dilewati."
+          fi
 
-          mirror --reverse --only-newer --parallel=4 --verbose \
+          cat > /tmp/deploy.lftp <<EOF
+          set ftp:ssl-allow true
+          set ftp:passive-mode true
+          set ssl:verify-certificate no
+          set net:timeout 60
+          set net:max-retries 5
+          set net:persist-retries 5
+          set net:reconnect-interval-base 5
+          set net:reconnect-interval-max 30
+          set cmd:fail-exit true
+
+          mirror --reverse --only-newer --no-perms --parallel=2 --verbose \
+            $VENDOR_EXCLUDE \
             --exclude-glob .git* \
             --exclude-glob .github/ \
             --exclude-glob deploy/ \
@@ -111,7 +139,7 @@ jobs:
             --exclude-glob README.md \
             ./ "$FTP_APP_DIR"
 
-          mirror --reverse --only-newer --parallel=4 --verbose \
+          mirror --reverse --only-newer --no-perms --parallel=2 --verbose \
             --exclude-glob storage \
             --exclude-glob storage/ \
             --exclude-glob .well-known/ \
@@ -120,3 +148,16 @@ jobs:
 
           quit
           EOF
+
+          # Retry hingga 3x; --only-newer membuat percobaan ulang melanjutkan file yang belum terkirim.
+          for attempt in 1 2 3; do
+            echo "=== Deploy attempt $attempt/3 ==="
+            if lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" < /tmp/deploy.lftp; then
+              echo "Deploy sukses pada percobaan $attempt."
+              exit 0
+            fi
+            echo "Percobaan $attempt gagal, menunggu 20 detik..."
+            sleep 20
+          done
+          echo "::error::Deploy FTPS gagal setelah 3 percobaan."
+          exit 1
