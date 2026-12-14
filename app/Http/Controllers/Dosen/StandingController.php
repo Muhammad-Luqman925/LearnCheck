@@ -53,6 +53,21 @@ class StandingController extends Controller
 
         $soundCount = $standings->where('category', 'Paham Benar')->count();
 
+        $categoryBreakdown = [
+            'Paham Benar' => $standings->where('category', 'Paham Benar')->count(),
+            'Parsial / Transisi' => $standings->where('category', 'Parsial / Transisi')->count(),
+            'Miskonsepsi Lemah' => $standings->where('category', 'Miskonsepsi Lemah')->count(),
+            'Miskonsepsi Kuat' => $standings->where('category', 'Miskonsepsi Kuat')->count(),
+        ];
+
+        $masteryBuckets = [
+            '0–24%' => $standings->filter(fn ($r) => $r['mastery_percent'] < 25)->count(),
+            '25–49%' => $standings->filter(fn ($r) => $r['mastery_percent'] >= 25 && $r['mastery_percent'] < 50)->count(),
+            '50–74%' => $standings->filter(fn ($r) => $r['mastery_percent'] >= 50 && $r['mastery_percent'] < 75)->count(),
+            '75–89%' => $standings->filter(fn ($r) => $r['mastery_percent'] >= 75 && $r['mastery_percent'] < 90)->count(),
+            '90–100%' => $standings->filter(fn ($r) => $r['mastery_percent'] >= 90)->count(),
+        ];
+
         $universities = User::where('role', 'mahasiswa')
             ->whereNotNull('university')
             ->where('university', '!=', '')
@@ -72,6 +87,8 @@ class StandingController extends Controller
             'podium' => $podium,
             'avgMastery' => $avgMastery,
             'soundCount' => $soundCount,
+            'categoryBreakdown' => $categoryBreakdown,
+            'masteryBuckets' => $masteryBuckets,
             'universities' => $universities,
             'majors' => $majors,
             'classes' => $classes,
