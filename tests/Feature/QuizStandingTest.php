@@ -425,4 +425,37 @@ class QuizStandingTest extends TestCase
             $this->actingAs($dosen)->get($dosenUrl)->assertOk();
         }
     }
+
+    public function test_dummy_showcase_seeder_populates_complete_system_data(): void
+    {
+        $this->seed(\Database\Seeders\DummyShowcaseSeeder::class);
+        $this->seed(\Database\Seeders\DummyShowcaseSeeder::class);
+
+        $this->assertDatabaseHas('users', ['nim' => '2025001', 'role' => 'mahasiswa']);
+        $this->assertDatabaseHas('users', ['nim' => '2025050', 'role' => 'mahasiswa']);
+        $this->assertDatabaseHas('users', ['email' => 'dosen.demo@learncheck.test', 'role' => 'dosen']);
+        $this->assertSame(50, Question::count());
+
+        $codes = ['OPTIKA-K1', 'OPTIKA-K2', 'OPTIKA-K3', 'OPTIKA-K4', 'OPTIKA-K5'];
+        $champions = [];
+
+        foreach ($codes as $code) {
+            $quiz = Quiz::where('access_code', $code)->withCount('topics')->firstOrFail();
+            $this->assertSame(5, $quiz->topics_count, "Quiz {$code} must include all 5 Optika topics.");
+
+            $standings = QuizStandingService::getStandingsForQuiz($quiz->id);
+            $this->assertGreaterThanOrEqual(35, $standings->count());
+
+            $categories = $standings->pluck('category')->unique()->all();
+            $this->assertContains('Paham Benar', $categories);
+            $this->assertContains('Parsial / Transisi', $categories);
+            $this->assertContains('Miskonsepsi Lemah', $categories);
+            $this->assertContains('Miskonsepsi Kuat', $categories);
+
+            $champions[] = $standings->first()['user_id'];
+        }
+
+        // Champions across the 5 quizzes are not all the same user
+        $this->assertGreaterThan(1, count(array_unique($champions)));
+    }
 }
