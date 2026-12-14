@@ -67,6 +67,7 @@ Route::prefix('dashboard')->name('dosen.')->group(function () {
         // Overall Standing per Kuis
         Route::get('standings', [DosenStandingController::class, 'index'])->name('standings.index');
         Route::get('standings/export', [DosenStandingController::class, 'export'])->name('standings.export');
+        Route::post('standings/seed-dummy', [DosenStandingController::class, 'seedDummy'])->name('standings.seed-dummy');
 
         // Bank Soal: Topik
         Route::resource('topics', DosenTopicController::class)->except(['show']);

@@ -15,12 +15,22 @@
                 </p>
             </div>
 
-            @if ($selectedQuiz)
-                <a href="{{ route('dosen.standings.export', array_merge($filters, ['quiz_id' => $selectedQuiz->id])) }}"
-                   class="lc-btn-primary !text-xs self-start md:self-auto">
-                    <span>⬇️ Export Klasemen Excel</span>
-                </a>
-            @endif
+            <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                <form method="POST" action="{{ route('dosen.standings.seed-dummy', [], false) }}"
+                      onsubmit="return confirm('Generate data dummy Optika (5 kuis, 50 peserta, hasil 4-tier variatif)? Data asli Anda tetap aman.')">
+                    @csrf
+                    <button type="submit" class="lc-btn-secondary !text-xs">
+                        <span>⚡ Isi Data Dummy Optika</span>
+                    </button>
+                </form>
+
+                @if ($selectedQuiz)
+                    <a href="{{ route('dosen.standings.export', array_merge($filters, ['quiz_id' => $selectedQuiz->id])) }}"
+                       class="lc-btn-primary !text-xs">
+                        <span>⬇️ Export Klasemen Excel</span>
+                    </a>
+                @endif
+            </div>
         </div>
 
         @if ($quizzes->isNotEmpty())

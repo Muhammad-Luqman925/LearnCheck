@@ -458,4 +458,22 @@ class QuizStandingTest extends TestCase
         // Champions across the 5 quizzes are not all the same user
         $this->assertGreaterThan(1, count(array_unique($champions)));
     }
+
+    public function test_dosen_can_trigger_dummy_seeder_from_panel_and_student_cannot(): void
+    {
+        $student = $this->createStudent('Siswa Biasa', 'NIM0001');
+        $dosen = $this->createDosen();
+
+        $this->actingAs($student)
+            ->post(route('dosen.standings.seed-dummy'))
+            ->assertForbidden();
+
+        $this->actingAs($dosen)
+            ->post(route('dosen.standings.seed-dummy'))
+            ->assertRedirect(route('dosen.standings.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('quizzes', ['access_code' => 'OPTIKA-K1']);
+        $this->assertDatabaseHas('users', ['nim' => '2025050']);
+    }
 }

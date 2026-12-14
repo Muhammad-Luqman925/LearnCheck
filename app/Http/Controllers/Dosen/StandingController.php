@@ -90,4 +90,19 @@ class StandingController extends Controller
 
         return Excel::download(new QuizStandingExport((int) $quiz->id, $quiz->title, $filters), $filename);
     }
+
+    public function seedDummy()
+    {
+        @set_time_limit(120);
+
+        try {
+            app(\Database\Seeders\DummyShowcaseSeeder::class)->run();
+
+            return redirect()->route('dosen.standings.index')
+                ->with('success', 'Data dummy Optika berhasil dibuat (5 kuis, 50 peserta, hasil 4-tier variatif).');
+        } catch (\Throwable $e) {
+            return redirect()->route('dosen.standings.index')
+                ->with('error', 'Gagal membuat data dummy: ' . $e->getMessage());
+        }
+    }
 }
