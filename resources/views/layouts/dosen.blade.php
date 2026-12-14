@@ -10,12 +10,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Panel Dosen' }} — LearnCheck</title>
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" media="print" onload="this.media='all'" />
     @include('partials.shared.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    @stack('head_scripts')
 </head>
 <body class="lc-canvas antialiased selection:bg-flame-500 selection:text-white" x-data="{ sidebarOpen: false }">
 

@@ -201,6 +201,10 @@
     @endif
 @endsection
 
+@push('head_scripts')
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+@endpush
+
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {

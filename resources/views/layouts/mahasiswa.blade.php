@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', $title ?? 'Portal Peserta — LearnCheck')</title>
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet" media="print" onload="this.media='all'" />
 
     @if ($isQuizFullscreen && isset($session))
         <meta name="quiz-session-id" content="{{ $session->id }}">
@@ -19,7 +19,6 @@
 
     @include('partials.shared.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="//unpkg.com/alpinejs" defer></script>
 
     @if ($isQuizFullscreen)
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

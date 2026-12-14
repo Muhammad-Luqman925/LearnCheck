@@ -97,6 +97,9 @@ class StandingController extends Controller
 
         try {
             app(\Database\Seeders\DummyShowcaseSeeder::class)->run();
+            foreach (Quiz::pluck('id') as $qId) {
+                QuizStandingService::forgetQuizCache((int) $qId);
+            }
 
             return redirect()->route('dosen.standings.index')
                 ->with('success', 'Data dummy Optika berhasil dibuat (5 kuis, 50 peserta, hasil 4-tier variatif).');

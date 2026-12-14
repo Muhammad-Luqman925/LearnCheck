@@ -189,6 +189,7 @@ class KuisController extends Controller
 
         if ($remaining <= 0) {
             $session->update(['finished_at' => now()]);
+            QuizStandingService::forgetQuizCache($session->quiz_id);
 
             return redirect()->route('mahasiswa.kuis.selesai', $session->id)
                 ->with('info', 'Waktu kuis telah habis.');

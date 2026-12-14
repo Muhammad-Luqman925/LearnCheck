@@ -145,6 +145,7 @@ class AdaptiveEngine
 
         $session->finished_at = now();
         $session->save();
+        QuizStandingService::forgetQuizCache($session->quiz_id);
 
         return null;
     }
@@ -164,6 +165,7 @@ class AdaptiveEngine
         if (! $session->finished_at) {
             $session->finished_at = now();
             $session->save();
+            QuizStandingService::forgetQuizCache($session->quiz_id);
         }
 
         return null;

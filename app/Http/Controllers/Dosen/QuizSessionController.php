@@ -9,6 +9,7 @@ use App\Models\Major;
 use App\Models\Quiz;
 use App\Models\QuizSession;
 use App\Services\DiagnosticScoringService;
+use App\Services\QuizStandingService;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -102,7 +103,9 @@ class QuizSessionController extends Controller
 
     public function destroy(QuizSession $quizSession)
     {
+        $quizId = $quizSession->quiz_id;
         $quizSession->delete();
+        QuizStandingService::forgetQuizCache($quizId);
 
         return redirect()->route('dosen.quiz-sessions.index')
             ->with('success', 'Data hasil kuis berhasil dihapus.');
