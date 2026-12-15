@@ -208,10 +208,10 @@
 
 @push('head_scripts')
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    @vite(['resources/js/three-scenes.js'])
 @endpush
 
 @push('scripts')
+    @vite(['resources/js/three-scenes.js'])
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const categoryData = @json(array_values($categoryCounts));

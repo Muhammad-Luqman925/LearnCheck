@@ -1,5 +1,3 @@
-import * as THREE from 'three';
-
 const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     window.matchMedia &&
@@ -7,343 +5,82 @@ const prefersReducedMotion = () =>
 
 const isDarkTheme = () => document.documentElement.classList.contains('dark');
 
-function createSafeRenderer(container, alpha = true) {
-    try {
-        const renderer = new THREE.WebGLRenderer({
-            antialias: true,
-            alpha,
-            powerPreference: 'high-performance',
-        });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.setSize(container.clientWidth || 300, container.clientHeight || 300, false);
-        renderer.domElement.style.width = '100%';
-        renderer.domElement.style.height = '100%';
-        renderer.domElement.style.display = 'block';
-        container.innerHTML = '';
-        container.appendChild(renderer.domElement);
-        return renderer;
-    } catch (e) {
-        return null;
-    }
-}
-
-function observeVisibility(element, onChange) {
-    if (!('IntersectionObserver' in window)) {
-        onChange(true);
-        return () => {};
-    }
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => onChange(entry.isIntersecting));
-        },
-        { threshold: 0.05 }
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-}
-
 /**
- * 1. Guest Hero Ambient 3D Particle Wave Field
+ * Lightweight 2D Canvas Particle & Perspective Grid for Hero Background
+ * (Zero WebGL context overhead — instant 0ms first paint!)
  */
-function initHeroAmbient(container) {
-    const renderer = createSafeRenderer(container, true);
-    if (!renderer) return;
+function initHeroAmbient2D(container) {
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    container.innerHTML = '';
+    container.appendChild(canvas);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-        52,
-        (container.clientWidth || 1200) / (container.clientHeight || 600),
-        0.1,
-        100
-    );
-    camera.position.set(0, 1.4, 8.5);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const count = 160;
-    const positions = new Float32Array(count * 3);
-    const basePositions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
+    let width = container.clientWidth || 1200;
+    let height = container.clientHeight || 600;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    const cFlame = new THREE.Color('#FF6B1A');
-    const cAmber = new THREE.Color('#FFB07A');
-
-    for (let i = 0; i < count; i++) {
-        const x = (Math.random() - 0.5) * 18;
-        const y = (Math.random() - 0.5) * 7;
-        const z = (Math.random() - 0.5) * 6 - 1.5;
-        positions[i * 3] = basePositions[i * 3] = x;
-        positions[i * 3 + 1] = basePositions[i * 3 + 1] = y;
-        positions[i * 3 + 2] = basePositions[i * 3 + 2] = z;
-
-        const mixColor = i % 3 === 0 ? cAmber : cFlame;
-        colors[i * 3] = mixColor.r;
-        colors[i * 3 + 1] = mixColor.g;
-        colors[i * 3 + 2] = mixColor.b;
-    }
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    const material = new THREE.PointsMaterial({
-        size: 0.095,
-        vertexColors: true,
-        transparent: true,
-        opacity: isDarkTheme() ? 0.55 : 0.35,
-        depthWrite: false,
-    });
-
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    // Subtle geometric wireframe waves
-    const gridGeo = new THREE.PlaneGeometry(18, 8, 22, 10);
-    const gridMat = new THREE.MeshBasicMaterial({
-        color: '#FF6B1A',
-        wireframe: true,
-        transparent: true,
-        opacity: isDarkTheme() ? 0.075 : 0.05,
-    });
-    const gridMesh = new THREE.Mesh(gridGeo, gridMat);
-    gridMesh.rotation.x = -Math.PI / 2.6;
-    gridMesh.position.set(0, -1.9, -2.5);
-    scene.add(gridMesh);
-
-    let mouseX = 0;
-    let mouseY = 0;
-    const onPointerMove = (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.8;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+    const resize = () => {
+        width = container.clientWidth || 1200;
+        height = container.clientHeight || 600;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
 
-    const onThemeChange = () => {
+    const particles = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: (i % 3 === 0 ? 2.1 : 1.3),
+        speed: 0.25 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+    }));
+
+    let isVisible = true;
+    let rafId = null;
+    let tick = 0;
+
+    const draw = () => {
+        if (!isVisible) {
+            rafId = null;
+            return;
+        }
+        tick += 0.02;
+        ctx.clearRect(0, 0, width, height);
+
         const dark = isDarkTheme();
-        material.opacity = dark ? 0.55 : 0.35;
-        gridMat.opacity = dark ? 0.075 : 0.05;
-    };
-    window.addEventListener('learncheck-theme-changed', onThemeChange);
+        ctx.fillStyle = dark ? 'rgba(255, 107, 26, 0.42)' : 'rgba(255, 107, 26, 0.28)';
 
-    const onResize = () => {
-        const w = container.clientWidth || 1200;
-        const h = container.clientHeight || 600;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-
-    let isVisible = true;
-    let rafId = null;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-        if (!isVisible) {
-            rafId = null;
-            return;
+        for (const p of particles) {
+            const py = (p.y + Math.sin(tick + p.phase) * 14);
+            ctx.beginPath();
+            ctx.arc(p.x, py, p.r, 0, Math.PI * 2);
+            ctx.fill();
         }
-        rafId = requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
 
-        const posArr = geometry.attributes.position.array;
-        for (let i = 0; i < count; i++) {
-            const idx = i * 3;
-            posArr[idx + 1] = basePositions[idx + 1] + Math.sin(t * 0.9 + basePositions[idx] * 0.45) * 0.28;
+        if (!prefersReducedMotion()) {
+            rafId = requestAnimationFrame(draw);
         }
-        geometry.attributes.position.needsUpdate = true;
-
-        points.rotation.y += (mouseX * 0.25 - points.rotation.y) * 0.04;
-        points.rotation.x += (-mouseY * 0.2 - points.rotation.x) * 0.04;
-        gridMesh.rotation.z = Math.sin(t * 0.25) * 0.08;
-
-        renderer.render(scene, camera);
     };
 
-    observeVisibility(container, (visible) => {
-        isVisible = visible;
-        if (visible && !rafId && !prefersReducedMotion()) {
-            animate();
-        }
-    });
-
-    if (prefersReducedMotion()) {
-        renderer.render(scene, camera);
-    } else {
-        animate();
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+            isVisible = entries[0]?.isIntersecting ?? true;
+            if (isVisible && !rafId && !prefersReducedMotion()) draw();
+        }, { threshold: 0.05 }).observe(container);
     }
+
+    draw();
 }
 
 /**
- * 2. Interactive 3D Optical Prism & Orbital Rings (Guest Hero Showcase & Mini Dashboard Core)
- */
-function initOrbitalPrism(container, compact = false) {
-    const renderer = createSafeRenderer(container, true);
-    if (!renderer) return;
-
-    const scene = new THREE.Scene();
-    const width = container.clientWidth || (compact ? 140 : 320);
-    const height = container.clientHeight || (compact ? 140 : 220);
-
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0, compact ? 4.3 : 3.9);
-
-    // Warm studio lighting
-    const ambientLight = new THREE.AmbientLight('#ffffff', 0.9);
-    scene.add(ambientLight);
-
-    const flameLight = new THREE.PointLight('#FF6B1A', 4.2, 18);
-    flameLight.position.set(2.5, 2.2, 3);
-    scene.add(flameLight);
-
-    const amberLight = new THREE.PointLight('#FFB07A', 2.4, 15);
-    amberLight.position.set(-2.5, -2.0, 2);
-    scene.add(amberLight);
-
-    const group = new THREE.Group();
-    scene.add(group);
-
-    // Core Optical Prism (Glass-like Icosahedron + Wireframe Cage)
-    const coreGeo = new THREE.IcosahedronGeometry(0.95, 0);
-    const coreMat = new THREE.MeshPhysicalMaterial({
-        color: '#FF6B1A',
-        emissive: '#7C2D12',
-        emissiveIntensity: 0.45,
-        roughness: 0.18,
-        metalness: 0.2,
-        transparent: true,
-        opacity: 0.84,
-        flatShading: true,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    group.add(coreMesh);
-
-    const wireGeo = new THREE.IcosahedronGeometry(1.12, 0);
-    const wireMat = new THREE.MeshBasicMaterial({
-        color: '#FFB07A',
-        wireframe: true,
-        transparent: true,
-        opacity: 0.45,
-    });
-    const wireMesh = new THREE.Mesh(wireGeo, wireMat);
-    group.add(wireMesh);
-
-    // Orbital Rings (Physics Atom / Optical Waveguide feel)
-    const ringGeo1 = new THREE.TorusGeometry(1.52, 0.022, 12, 64);
-    const ringMat1 = new THREE.MeshBasicMaterial({
-        color: '#FF6B1A',
-        transparent: true,
-        opacity: 0.72,
-    });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
-    ring1.rotation.x = Math.PI / 3;
-    ring1.rotation.y = Math.PI / 6;
-    group.add(ring1);
-
-    const ringGeo2 = new THREE.TorusGeometry(1.75, 0.016, 12, 64);
-    const ringMat2 = new THREE.MeshBasicMaterial({
-        color: '#FBBF24',
-        transparent: true,
-        opacity: 0.48,
-    });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
-    ring2.rotation.x = -Math.PI / 3.2;
-    ring2.rotation.y = -Math.PI / 5;
-    group.add(ring2);
-
-    // Orbiting Photon Spheres
-    const photonGeo = new THREE.SphereGeometry(0.065, 14, 14);
-    const photonMat = new THREE.MeshBasicMaterial({ color: '#FFF7ED' });
-    const photon1 = new THREE.Mesh(photonGeo, photonMat);
-    const photon2 = new THREE.Mesh(photonGeo, new THREE.MeshBasicMaterial({ color: '#FF6B1A' }));
-    ring1.add(photon1);
-    ring2.add(photon2);
-
-    let targetRotX = 0.15;
-    let targetRotY = 0.25;
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-
-    if (!compact) {
-        container.addEventListener('pointerdown', (e) => {
-            isDragging = true;
-            prevX = e.clientX;
-            prevY = e.clientY;
-        });
-        window.addEventListener('pointerup', () => {
-            isDragging = false;
-        });
-        container.addEventListener('pointermove', (e) => {
-            const rect = container.getBoundingClientRect();
-            if (isDragging) {
-                const dx = (e.clientX - prevX) * 0.012;
-                const dy = (e.clientY - prevY) * 0.012;
-                targetRotY += dx;
-                targetRotX += dy;
-                prevX = e.clientX;
-                prevY = e.clientY;
-            } else {
-                const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.85;
-                const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.55;
-                targetRotY = nx;
-                targetRotX = ny;
-            }
-        });
-    }
-
-    const onResize = () => {
-        const w = container.clientWidth || width;
-        const h = container.clientHeight || height;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-
-    let isVisible = true;
-    let rafId = null;
-    const clock = new THREE.Clock();
-
-    const animate = () => {
-        if (!isVisible) {
-            rafId = null;
-            return;
-        }
-        rafId = requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
-
-        coreMesh.rotation.y = t * 0.45;
-        coreMesh.rotation.x = Math.sin(t * 0.35) * 0.25;
-        wireMesh.rotation.y = -t * 0.28;
-        wireMesh.rotation.z = t * 0.18;
-
-        ring1.rotation.z = t * 0.55;
-        ring2.rotation.z = -t * 0.42;
-
-        photon1.position.set(Math.cos(t * 1.9) * 1.52, Math.sin(t * 1.9) * 1.52, 0);
-        photon2.position.set(Math.cos(-t * 1.5) * 1.75, Math.sin(-t * 1.5) * 1.75, 0);
-
-        group.rotation.y += (targetRotY + Math.sin(t * 0.4) * 0.15 - group.rotation.y) * 0.06;
-        group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
-
-        renderer.render(scene, camera);
-    };
-
-    observeVisibility(container, (visible) => {
-        isVisible = visible;
-        if (visible && !rafId && !prefersReducedMotion()) {
-            animate();
-        }
-    });
-
-    if (prefersReducedMotion()) {
-        renderer.render(scene, camera);
-    } else {
-        animate();
-    }
-}
-
-/**
- * 3. GPU-Accelerated 3D Bento Tilt + Specular Cursor Sheen
+ * GPU-Accelerated 3D Bento Tilt + Specular Cursor Sheen (Runs immediately, 0KB external)
  */
 function initBentoTiltCards() {
     if (prefersReducedMotion()) return;
@@ -370,9 +107,209 @@ function initBentoTiltCards() {
     });
 }
 
+/**
+ * Lazy-loaded Three.js 3D Optical Prism & Orbital Core
+ * Loaded asynchronously AFTER first paint so page navigation stays instant!
+ */
+async function initThreeScenesLazy() {
+    const prismEls = document.querySelectorAll('[data-three-prism]');
+    const miniEls = document.querySelectorAll('[data-three-mini-core]');
+    if (!prismEls.length && !miniEls.length) return;
+
+    const {
+        Scene,
+        PerspectiveCamera,
+        WebGLRenderer,
+        AmbientLight,
+        PointLight,
+        Group,
+        IcosahedronGeometry,
+        MeshPhongMaterial,
+        MeshBasicMaterial,
+        Mesh,
+        TorusGeometry,
+        SphereGeometry,
+        Clock,
+    } = await import('three');
+
+    const mountOrbitalPrism = (container, compact) => {
+        let renderer;
+        try {
+            renderer = new WebGLRenderer({
+                antialias: (window.devicePixelRatio || 1) <= 1.5,
+                alpha: true,
+                powerPreference: 'high-performance',
+            });
+        } catch (e) {
+            return;
+        }
+
+        const width = container.clientWidth || (compact ? 120 : 340);
+        const height = container.clientHeight || (compact ? 110 : 380);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+        renderer.setSize(width, height, false);
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        renderer.domElement.style.display = 'block';
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        const scene = new Scene();
+        const camera = new PerspectiveCamera(42, width / height, 0.1, 50);
+        camera.position.set(0, 0, compact ? 4.3 : 3.9);
+
+        scene.add(new AmbientLight('#ffffff', 0.95));
+        const flameLight = new PointLight('#FF6B1A', 3.5, 16);
+        flameLight.position.set(2.5, 2.2, 3);
+        scene.add(flameLight);
+
+        const amberLight = new PointLight('#FFB07A', 2.0, 14);
+        amberLight.position.set(-2.5, -2.0, 2);
+        scene.add(amberLight);
+
+        const group = new Group();
+        scene.add(group);
+
+        const coreMesh = new Mesh(
+            new IcosahedronGeometry(0.95, 0),
+            new MeshPhongMaterial({
+                color: '#FF6B1A',
+                emissive: '#7C2D12',
+                emissiveIntensity: 0.5,
+                shininess: 95,
+                specular: '#FFB07A',
+                transparent: true,
+                opacity: 0.86,
+                flatShading: true,
+            })
+        );
+        group.add(coreMesh);
+
+        const wireMesh = new Mesh(
+            new IcosahedronGeometry(1.12, 0),
+            new MeshBasicMaterial({
+                color: '#FFB07A',
+                wireframe: true,
+                transparent: true,
+                opacity: 0.45,
+            })
+        );
+        group.add(wireMesh);
+
+        const ring1 = new Mesh(
+            new TorusGeometry(1.52, 0.022, 10, 48),
+            new MeshBasicMaterial({ color: '#FF6B1A', transparent: true, opacity: 0.72 })
+        );
+        ring1.rotation.set(Math.PI / 3, Math.PI / 6, 0);
+        group.add(ring1);
+
+        const ring2 = new Mesh(
+            new TorusGeometry(1.75, 0.016, 10, 48),
+            new MeshBasicMaterial({ color: '#FBBF24', transparent: true, opacity: 0.48 })
+        );
+        ring2.rotation.set(-Math.PI / 3.2, -Math.PI / 5, 0);
+        group.add(ring2);
+
+        const photonGeo = new SphereGeometry(0.065, 10, 10);
+        const photon1 = new Mesh(photonGeo, new MeshBasicMaterial({ color: '#FFF7ED' }));
+        const photon2 = new Mesh(photonGeo, new MeshBasicMaterial({ color: '#FF6B1A' }));
+        ring1.add(photon1);
+        ring2.add(photon2);
+
+        let targetRotX = 0.15;
+        let targetRotY = 0.25;
+        let isDragging = false;
+        let prevX = 0;
+        let prevY = 0;
+
+        if (!compact) {
+            container.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            window.addEventListener('pointerup', () => {
+                isDragging = false;
+            });
+            container.addEventListener('pointermove', (e) => {
+                const rect = container.getBoundingClientRect();
+                if (isDragging) {
+                    targetRotY += (e.clientX - prevX) * 0.012;
+                    targetRotX += (e.clientY - prevY) * 0.012;
+                    prevX = e.clientX;
+                    prevY = e.clientY;
+                } else {
+                    targetRotY = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.85;
+                    targetRotX = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.55;
+                }
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            const w = container.clientWidth || width;
+            const h = container.clientHeight || height;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+        }, { passive: true });
+
+        let isVisible = true;
+        let rafId = null;
+        const clock = new Clock();
+
+        const animate = () => {
+            if (!isVisible) {
+                rafId = null;
+                return;
+            }
+            rafId = requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            coreMesh.rotation.y = t * 0.45;
+            coreMesh.rotation.x = Math.sin(t * 0.35) * 0.25;
+            wireMesh.rotation.y = -t * 0.28;
+            wireMesh.rotation.z = t * 0.18;
+            ring1.rotation.z = t * 0.55;
+            ring2.rotation.z = -t * 0.42;
+
+            photon1.position.set(Math.cos(t * 1.9) * 1.52, Math.sin(t * 1.9) * 1.52, 0);
+            photon2.position.set(Math.cos(-t * 1.5) * 1.75, Math.sin(-t * 1.5) * 1.75, 0);
+
+            group.rotation.y += (targetRotY + Math.sin(t * 0.4) * 0.15 - group.rotation.y) * 0.06;
+            group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
+
+            renderer.render(scene, camera);
+        };
+
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver((entries) => {
+                isVisible = entries[0]?.isIntersecting ?? true;
+                if (isVisible && !rafId && !prefersReducedMotion()) animate();
+            }, { threshold: 0.05 }).observe(container);
+        }
+
+        if (prefersReducedMotion()) {
+            renderer.render(scene, camera);
+        } else {
+            animate();
+        }
+    };
+
+    prismEls.forEach((el) => mountOrbitalPrism(el, false));
+    miniEls.forEach((el) => mountOrbitalPrism(el, true));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-three-hero-bg]').forEach((el) => initHeroAmbient(el));
-    document.querySelectorAll('[data-three-prism]').forEach((el) => initOrbitalPrism(el, false));
-    document.querySelectorAll('[data-three-mini-core]').forEach((el) => initOrbitalPrism(el, true));
+    document.querySelectorAll('[data-three-hero-bg]').forEach((el) => initHeroAmbient2D(el));
     initBentoTiltCards();
+
+    // Defer heavy WebGL Three.js initialization until after first paint so page load is instant
+    const startThree = () => {
+        initThreeScenesLazy().catch(() => {});
+    };
+    if ('requestIdleCallback' in window) {
+        requestIdleCallback(startThree, { timeout: 300 });
+    } else {
+        setTimeout(startThree, 60);
+    }
 });
