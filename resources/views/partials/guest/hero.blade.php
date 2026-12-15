@@ -48,43 +48,36 @@
                 </div>
             </div>
 
-            {{-- Right Finovo Bento + Interactive 3D Optical Prism Showcase --}}
+            {{-- Right Full 3D Glass Stage + Floating Glass Pills (Opsi 1) --}}
             <div class="lg:col-span-5">
-                <div class="glass-panel p-5 sm:p-6 space-y-4 relative">
-                    {{-- Signature Dark Contrast Metric Card + 3D Orbital Prism Core --}}
-                    <div data-tilt-card class="bento-contrast p-5 space-y-3 overflow-hidden">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-medium text-stone-300">Skor Diagnostik 4-Tier</span>
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/25">
-                                Paham Benar (Master)
-                            </span>
+                <div data-tilt-card class="glass-panel p-3 sm:p-4 relative overflow-hidden">
+                    <div class="relative h-[360px] sm:h-[420px] w-full rounded-2xl bg-[#14100E] border border-white/10 overflow-hidden cursor-grab active:cursor-grabbing"
+                         style="background-image: radial-gradient(380px circle at 50% 45%, rgba(255, 107, 26, 0.24), transparent 70%), radial-gradient(260px circle at 85% 85%, rgba(245, 158, 11, 0.12), transparent 65%);">
+
+                        {{-- Full-Stage Interactive 3D Optical Prism --}}
+                        <div data-three-prism class="w-full h-full"></div>
+
+                        {{-- Floating Glass Pill: Top Left --}}
+                        <div class="pointer-events-none absolute top-3.5 left-3.5 px-3 py-1.5 rounded-xl bg-black/45 backdrop-blur-md border border-white/15 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-flame-500 animate-pulse"></span>
+                            <span class="text-[11px] font-bold text-white tracking-wide">4-Tier Optical Core</span>
                         </div>
 
-                        <div class="grid grid-cols-12 items-center gap-2">
-                            <div class="col-span-7 space-y-1">
-                                <p class="text-4xl font-extrabold tracking-tight text-white">92.4<span class="text-xl text-stone-400">%</span></p>
-                                <p class="text-xs text-stone-400">Rata-rata 2.77 / 3.00 · 1st Standing 👑</p>
-                                <p class="text-[10px] text-flame-400/90 font-semibold uppercase tracking-wider pt-1">
-                                    ✦ Drag / Hover 3D Prism
-                                </p>
-                            </div>
-                            <div class="col-span-5 h-32 sm:h-36 relative cursor-grab active:cursor-grabbing">
-                                <div data-three-prism class="w-full h-full"></div>
-                            </div>
+                        {{-- Floating Glass Pill: Top Right --}}
+                        <div class="pointer-events-none absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-[11px] font-semibold text-emerald-300">
+                            Adaptive Engine
                         </div>
-                    </div>
 
-                    {{-- 2 Mini Bento Cards with 3D Tilt --}}
-                    <div class="grid grid-cols-2 gap-3.5">
-                        <div data-tilt-card class="bento-spotlight p-4">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-900/75">Ruang Ujian</p>
-                            <p class="text-lg font-extrabold text-stone-950 mt-1">Modern Glass</p>
-                            <p class="text-xs text-stone-900/80 mt-0.5">Fokus penuh + Exam Guard</p>
-                        </div>
-                        <div data-tilt-card class="bento-card p-4">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider lc-text-muted">Overall Standing</p>
-                            <p class="text-lg font-extrabold lc-text-primary mt-1">Podium Top 3</p>
-                            <p class="text-xs lc-text-secondary mt-0.5">Terpisah untuk tiap kuis</p>
+                        {{-- Floating Glass Pills: Bottom Row --}}
+                        <div class="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-2">
+                            <div class="px-3 py-2 rounded-xl bg-black/50 backdrop-blur-md border border-white/12">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-flame-400">Ruang Ujian</p>
+                                <p class="text-xs font-bold text-white">Modern Glass</p>
+                            </div>
+                            <div class="px-3 py-2 rounded-xl bg-black/50 backdrop-blur-md border border-white/12 text-right">
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Leaderboard</p>
+                                <p class="text-xs font-bold text-white">Overall Standing</p>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -184,7 +184,7 @@ function initOrbitalPrism(container, compact = false) {
     const height = container.clientHeight || (compact ? 140 : 220);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0, compact ? 4.3 : 4.6);
+    camera.position.set(0, 0, compact ? 4.3 : 3.9);
 
     // Warm studio lighting
     const ambientLight = new THREE.AmbientLight('#ffffff', 0.9);
