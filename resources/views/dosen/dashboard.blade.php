@@ -24,8 +24,8 @@
 
     {{-- Finovo Bento KPI Grid --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4">
-        {{-- 1. Signature Dark Contrast Hero Metric Card --}}
-        <div class="xl:col-span-5 bento-contrast p-6 flex flex-col justify-between space-y-5">
+        {{-- 1. Signature Dark Contrast Hero Metric Card + 3D Hologram Core --}}
+        <div data-tilt-card class="xl:col-span-5 bento-contrast p-6 flex flex-col justify-between space-y-5 overflow-hidden">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-stone-300">Rata-rata Penguasaan 4-Tier Kelas</span>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/25">
@@ -33,14 +33,19 @@
                 </span>
             </div>
 
-            <div>
-                <div class="flex items-baseline gap-1.5">
-                    <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{{ number_format($stats['avg_mastery'] ?? 0, 1) }}</span>
-                    <span class="text-xl font-bold text-stone-400">%</span>
+            <div class="grid grid-cols-12 items-center gap-2">
+                <div class="col-span-8">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{{ number_format($stats['avg_mastery'] ?? 0, 1) }}</span>
+                        <span class="text-xl font-bold text-stone-400">%</span>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">
+                        Indeks penguasaan konsep &amp; alasan ilmiah berdasarkan filter aktif saat ini.
+                    </p>
                 </div>
-                <p class="text-xs text-stone-400 mt-1.5">
-                    Indeks penguasaan konsep & alasan ilmiah berdasarkan filter aktif saat ini.
-                </p>
+                <div class="col-span-4 h-24 sm:h-28 relative pointer-events-none">
+                    <div data-three-mini-core class="w-full h-full"></div>
+                </div>
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
@@ -54,7 +59,7 @@
         </div>
 
         {{-- 2. Flame Orange Spotlight Card --}}
-        <div class="xl:col-span-3 bento-spotlight p-6 flex flex-col justify-between space-y-4">
+        <div data-tilt-card class="xl:col-span-3 bento-spotlight p-6 flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-stone-900/75">Peserta Aktif</span>
                 <span class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-black/15 text-stone-950">
@@ -69,7 +74,7 @@
 
         {{-- 3. Bank Soal Metrics --}}
         <div class="xl:col-span-4 grid grid-cols-2 gap-4">
-            <a href="{{ route('dosen.topics.index') }}" class="bento-card p-5 flex flex-col justify-between hover:border-flame-500/40">
+            <a data-tilt-card href="{{ route('dosen.topics.index') }}" class="bento-card p-5 flex flex-col justify-between hover:border-flame-500/40">
                 <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-sm font-bold">📚</span>
                 <div class="mt-4">
                     <p class="text-xs lc-text-secondary">Topik Aktif</p>
@@ -78,7 +83,7 @@
                 </div>
             </a>
 
-            <a href="{{ route('dosen.questions.index') }}" class="bento-card p-5 flex flex-col justify-between hover:border-flame-500/40">
+            <a data-tilt-card href="{{ route('dosen.questions.index') }}" class="bento-card p-5 flex flex-col justify-between hover:border-flame-500/40">
                 <span class="w-9 h-9 rounded-xl bg-flame-500/15 text-flame-500 flex items-center justify-center text-sm font-bold">❓</span>
                 <div class="mt-4">
                     <p class="text-xs lc-text-secondary">Total Butir Soal</p>
@@ -203,6 +208,7 @@
 
 @push('head_scripts')
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    @vite(['resources/js/three-scenes.js'])
 @endpush
 
 @push('scripts')

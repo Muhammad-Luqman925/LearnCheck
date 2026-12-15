@@ -200,6 +200,7 @@
                 </main>
             </div>
         </div>
+        @stack('scripts')
     </body>
 @endif
 </html>

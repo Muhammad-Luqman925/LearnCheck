@@ -30,5 +30,6 @@
     {{-- Footer --}}
     @include('partials.guest.footer')
 
+    @stack('scripts')
 </body>
 </html>

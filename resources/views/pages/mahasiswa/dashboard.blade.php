@@ -55,8 +55,8 @@
 
     {{-- Finovo 4-Card Bento KPI Grid --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4">
-        {{-- 1. Signature Dark Contrast Hero Card --}}
-        <div class="xl:col-span-5 bento-contrast p-6 flex flex-col justify-between space-y-5">
+        {{-- 1. Signature Dark Contrast Hero Card + 3D Hologram Core --}}
+        <div data-tilt-card class="xl:col-span-5 bento-contrast p-6 flex flex-col justify-between space-y-5 overflow-hidden">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-stone-300">Rata-rata Penguasaan 4-Tier</span>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-flame-300 border border-white/10">
@@ -64,14 +64,19 @@
                 </span>
             </div>
 
-            <div>
-                <div class="flex items-baseline gap-1.5">
-                    <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{{ number_format($avgMastery ?? 0, 1) }}</span>
-                    <span class="text-xl font-bold text-stone-400">%</span>
+            <div class="grid grid-cols-12 items-center gap-2">
+                <div class="col-span-8">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">{{ number_format($avgMastery ?? 0, 1) }}</span>
+                        <span class="text-xl font-bold text-stone-400">%</span>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">
+                        Dihitung dari ketepatan konsep, penalaran ilmiah, &amp; keyakinan (Tier 1–4).
+                    </p>
                 </div>
-                <p class="text-xs text-stone-400 mt-1.5">
-                    Dihitung dari kombinasi ketepatan konsep, penalaran ilmiah, dan keyakinan (Tier 1–4).
-                </p>
+                <div class="col-span-4 h-24 sm:h-28 relative pointer-events-none">
+                    <div data-three-mini-core class="w-full h-full"></div>
+                </div>
             </div>
 
             <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
@@ -81,8 +86,8 @@
         </div>
 
         {{-- 2. Flame Orange Spotlight Standing Card --}}
-        <a href="{{ route('mahasiswa.standings', !empty($bestStanding['quiz_id']) ? ['quiz_id' => $bestStanding['quiz_id']] : []) }}"
-           class="xl:col-span-3 bento-spotlight p-6 flex flex-col justify-between space-y-4 group hover:-translate-y-0.5 transition">
+        <a data-tilt-card href="{{ route('mahasiswa.standings', !empty($bestStanding['quiz_id']) ? ['quiz_id' => $bestStanding['quiz_id']] : []) }}"
+           class="xl:col-span-3 bento-spotlight p-6 flex flex-col justify-between space-y-4 group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-stone-900/75">Best Standing</span>
                 <span class="w-8 h-8 rounded-xl bg-black/15 text-stone-950 flex items-center justify-center text-sm">👑</span>
@@ -106,7 +111,7 @@
 
         {{-- 3. Stats Stack --}}
         <div class="xl:col-span-4 grid grid-cols-2 sm:grid-cols-2 gap-4">
-            <div class="bento-card p-5 flex flex-col justify-between">
+            <div data-tilt-card class="bento-card p-5 flex flex-col justify-between">
                 <div class="w-9 h-9 rounded-xl bg-flame-500/15 text-flame-500 flex items-center justify-center font-bold text-sm">
                     📝
                 </div>
@@ -117,7 +122,7 @@
                 </div>
             </div>
 
-            <div class="bento-card p-5 flex flex-col justify-between">
+            <div data-tilt-card class="bento-card p-5 flex flex-col justify-between">
                 <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center font-bold text-sm">
                     ⚛️
                 </div>
@@ -224,3 +229,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/three-scenes.js'])
+@endpush

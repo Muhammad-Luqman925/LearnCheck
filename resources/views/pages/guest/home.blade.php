@@ -8,3 +8,7 @@
     @include('partials.guest.hero')
     @include('partials.guest.fitur-utama')
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/three-scenes.js'])
+@endpush
