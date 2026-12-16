@@ -18,6 +18,7 @@ use App\Http\Controllers\Dosen\QuizSessionController as DosenQuizSessionControll
 use App\Http\Controllers\Dosen\StandingController as DosenStandingController;
 use App\Http\Controllers\Dosen\SystemController as DosenSystemController;
 use App\Http\Controllers\Dosen\TopicController as DosenTopicController;
+use App\Http\Controllers\Dosen\TrafficAnalyticsController;
 use App\Http\Controllers\Guest\GuestController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
 use App\Http\Controllers\Mahasiswa\GuideController;
@@ -113,8 +114,11 @@ Route::prefix('dashboard')->name('dosen.')->group(function () {
         Route::put('profile', [DosenProfileController::class, 'update'])->name('profile.update');
         Route::put('profile/password', [DosenProfileController::class, 'updatePassword'])->name('profile.password');
 
-        // Khusus Administrator: Kelola Dosen/Admin & Pengaturan Sistem
+        // Khusus Administrator: Analisis Trafik, Kelola Dosen/Admin & Pengaturan Sistem
         Route::middleware('auth.admin')->group(function () {
+            Route::get('traffic', [TrafficAnalyticsController::class, 'index'])->name('traffic.index');
+            Route::get('traffic/export', [TrafficAnalyticsController::class, 'export'])->name('traffic.export');
+            Route::delete('traffic/prune', [TrafficAnalyticsController::class, 'prune'])->name('traffic.prune');
             Route::resource('users', DosenUserController::class)->except(['show']);
             Route::get('system', [DosenSystemController::class, 'index'])->name('system.index');
             Route::post('system/clear-cache', [DosenSystemController::class, 'clearCache'])->name('system.clear-cache');

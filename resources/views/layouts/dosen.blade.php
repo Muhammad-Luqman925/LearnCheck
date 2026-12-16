@@ -32,7 +32,7 @@
         {{-- Brand & Navigation --}}
         <div class="flex-1 overflow-y-auto p-4 space-y-6">
             <div class="flex items-center justify-between px-1.5 pt-1">
-                <a href="{{ route('dosen.dashboard') }}" class="flex items-center gap-2.5">
+                <a href="{{ $dosenUser?->isAdmin() ? route('dosen.traffic.index') : route('dosen.dashboard') }}" class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-flame-500 to-flame-700 flex items-center justify-center shadow-md shadow-flame-500/25">
                         <img src="{{ asset('images/logo.svg') }}" alt="LearnCheck" class="h-5 w-5 brightness-0 invert">
                     </div>
@@ -51,6 +51,9 @@
             </div>
 
             <nav class="space-y-5 text-sm">
+                @if ($dosenUser?->isAdmin())
+                    @include('partials.dosen.admin-nav')
+                @else
                 {{-- Overview --}}
                 <div class="space-y-1">
                     <p class="px-3 text-[11px] font-semibold uppercase tracking-wider lc-text-muted mb-1.5">Overview</p>
@@ -192,6 +195,7 @@
                         </a>
                     </div>
                 @endif
+                @endif
             </nav>
         </div>
 
@@ -231,7 +235,7 @@
                 </button>
                 <div class="min-w-0">
                     <nav class="flex items-center gap-1.5 text-[11px] lc-text-muted truncate">
-                        <a href="{{ route('dosen.dashboard') }}" class="hover:text-flame-500 transition">Panel</a>
+                        <a href="{{ $dosenUser?->isAdmin() ? route('dosen.traffic.index') : route('dosen.dashboard') }}" class="hover:text-flame-500 transition">Panel</a>
                         @foreach ($breadcrumbs as $crumb)
                             <span>/</span>
                             @if (! empty($crumb['url']))

@@ -14,7 +14,7 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::check() && Auth::user()->canAccessDosenPanel()) {
-            return redirect()->route('dosen.dashboard');
+            return redirect()->route(Auth::user()->isAdmin() ? 'dosen.traffic.index' : 'dosen.dashboard');
         }
 
         return view('dosen.auth.login');
@@ -53,7 +53,9 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dosen.dashboard'))
+        $defaultRoute = $user->isAdmin() ? route('dosen.traffic.index') : route('dosen.dashboard');
+
+        return redirect()->intended($defaultRoute)
             ->with('success', 'Selamat datang, ' . $user->name . '!');
     }
 
