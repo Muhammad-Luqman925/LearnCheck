@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'check.active.session' => \App\Http\Middleware\CheckActiveQuizSession::class,
             'auth.sanctum' => \App\Http\Middleware\AuthSanctumMiddleware::class,
             'auth.dosen' => \App\Http\Middleware\EnsureDosenAuthenticated::class,
+            'auth.admin' => \App\Http\Middleware\EnsureAdminAuthenticated::class,
         ]);
 
         // Kecualikan endpoint beacon dari CSRF

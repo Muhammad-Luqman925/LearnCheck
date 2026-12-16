@@ -7,12 +7,16 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Dosen\AuthController as DosenAuthController;
 use App\Http\Controllers\Dosen\ClassModelController as DosenClassController;
 use App\Http\Controllers\Dosen\DashboardController as DosenDashboardController;
+use App\Http\Controllers\Dosen\DosenUserController;
+use App\Http\Controllers\Dosen\ItemAnalysisController;
 use App\Http\Controllers\Dosen\MahasiswaController as DosenMahasiswaController;
 use App\Http\Controllers\Dosen\MajorController as DosenMajorController;
+use App\Http\Controllers\Dosen\ProfileController as DosenProfileController;
 use App\Http\Controllers\Dosen\QuestionController as DosenQuestionController;
 use App\Http\Controllers\Dosen\QuizController as DosenQuizController;
 use App\Http\Controllers\Dosen\QuizSessionController as DosenQuizSessionController;
 use App\Http\Controllers\Dosen\StandingController as DosenStandingController;
+use App\Http\Controllers\Dosen\SystemController as DosenSystemController;
 use App\Http\Controllers\Dosen\TopicController as DosenTopicController;
 use App\Http\Controllers\Guest\GuestController;
 use App\Http\Controllers\Mahasiswa\DashboardController;
@@ -84,18 +88,37 @@ Route::prefix('dashboard')->name('dosen.')->group(function () {
         Route::resource('quizzes', DosenQuizController::class)->except(['show']);
         Route::patch('quizzes/{quiz}/toggle', [DosenQuizController::class, 'toggleActive'])->name('quizzes.toggle');
 
-        // Hasil Kuis & Export Excel
+        // Hasil Kuis, Live Monitoring & Export Excel
         Route::get('quiz-sessions', [DosenQuizSessionController::class, 'index'])->name('quiz-sessions.index');
         Route::get('quiz-sessions/export', [DosenQuizSessionController::class, 'export'])->name('quiz-sessions.export');
         Route::get('quiz-sessions/{quizSession}', [DosenQuizSessionController::class, 'show'])->name('quiz-sessions.show');
+        Route::patch('quiz-sessions/{quizSession}/force-finish', [DosenQuizSessionController::class, 'forceFinish'])->name('quiz-sessions.force-finish');
         Route::delete('quiz-sessions/{quizSession}', [DosenQuizSessionController::class, 'destroy'])->name('quiz-sessions.destroy');
 
-        // Manajemen Mahasiswa
+        // Analisis Butir Soal & Miskonsepsi
+        Route::get('item-analysis', [ItemAnalysisController::class, 'index'])->name('item-analysis.index');
+
+        // Manajemen Mahasiswa & Import Excel
+        Route::get('mahasiswa/import', [DosenMahasiswaController::class, 'importForm'])->name('mahasiswa.import');
+        Route::post('mahasiswa/import', [DosenMahasiswaController::class, 'importStore'])->name('mahasiswa.import.store');
+        Route::get('mahasiswa/import/sample', [DosenMahasiswaController::class, 'downloadSample'])->name('mahasiswa.import.sample');
         Route::resource('mahasiswa', DosenMahasiswaController::class)->except(['show']);
 
         // Master Data: Jurusan & Kelas
         Route::resource('majors', DosenMajorController::class)->except(['show']);
         Route::resource('classes', DosenClassController::class)->except(['show']);
+
+        // Profil & Ubah Password
+        Route::get('profile', [DosenProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile', [DosenProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [DosenProfileController::class, 'updatePassword'])->name('profile.password');
+
+        // Khusus Administrator: Kelola Dosen/Admin & Pengaturan Sistem
+        Route::middleware('auth.admin')->group(function () {
+            Route::resource('users', DosenUserController::class)->except(['show']);
+            Route::get('system', [DosenSystemController::class, 'index'])->name('system.index');
+            Route::post('system/clear-cache', [DosenSystemController::class, 'clearCache'])->name('system.clear-cache');
+        });
     });
 });
 

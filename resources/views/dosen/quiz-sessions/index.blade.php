@@ -43,20 +43,33 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t lc-border">
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('dosen.quiz-sessions.index', array_merge(request()->query(), ['status' => 'all'])) }}"
+               class="text-xs font-semibold px-3.5 py-1.5 rounded-xl border transition {{ ($status ?? 'all') === 'all' ? 'bg-flame-500 text-white border-flame-500' : 'bg-[var(--surface-elevated)] lc-text-secondary lc-border hover:lc-text-primary' }}">
+                Semua Sesi
+            </a>
+            <a href="{{ route('dosen.quiz-sessions.index', array_merge(request()->query(), ['status' => 'active'])) }}"
+               class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-xl border transition {{ ($status ?? 'all') === 'active' ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-[var(--surface-elevated)] lc-text-secondary lc-border hover:lc-text-primary' }}">
+                <span class="w-2 h-2 rounded-full {{ ($activeSessionsCount ?? 0) > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-stone-400' }}"></span>
+                <span>Sedang Berjalan ({{ $activeSessionsCount ?? 0 }})</span>
+            </a>
+            <a href="{{ route('dosen.quiz-sessions.index', array_merge(request()->query(), ['status' => 'finished'])) }}"
+               class="text-xs font-semibold px-3.5 py-1.5 rounded-xl border transition {{ ($status ?? 'all') === 'finished' ? 'bg-flame-500 text-white border-flame-500' : 'bg-[var(--surface-elevated)] lc-text-secondary lc-border hover:lc-text-primary' }}">
+                Selesai
+            </a>
             <a href="{{ route('dosen.quiz-sessions.index', array_merge(request()->query(), ['today' => $today ? 0 : 1])) }}"
                class="text-xs font-semibold px-3.5 py-1.5 rounded-xl border transition {{ $today ? 'bg-flame-500 text-white border-flame-500' : 'bg-[var(--surface-elevated)] lc-text-secondary lc-border hover:lc-text-primary' }}">
-                {{ $today ? '✓ Sesi Hari Ini' : 'Filter Sesi Hari Ini' }}
+                {{ $today ? '✓ Sesi Hari Ini' : 'Hari Ini' }}
             </a>
             @if ($quizId)
                 <a href="{{ route('dosen.standings.index', ['quiz_id' => $quizId]) }}" class="lc-btn-secondary !py-1.5 !px-3 !text-xs">
-                    🏆 Standing Kuis Ini
+                    Standing Kuis Ini
                 </a>
             @endif
         </div>
 
         <a href="{{ route('dosen.quiz-sessions.export', request()->only(['quiz_id', 'major_id', 'class_id'])) }}"
            class="lc-btn-primary !py-2 !text-xs">
-            <span>⬇️ Download Rekap Excel</span>
+            <span>Download Rekap Excel</span>
         </a>
     </div>
 </div>
@@ -105,6 +118,13 @@
                         <td class="px-5 py-3.5 text-xs lc-text-secondary whitespace-nowrap">{{ $s->computed_duration }}</td>
                         <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2.5">
                             <a href="{{ route('dosen.quiz-sessions.show', $s) }}" class="text-flame-500 hover:underline font-bold text-xs">Detail</a>
+                            @if ($s->finished_at === null)
+                                <form method="POST" action="{{ route('dosen.quiz-sessions.force-finish', $s) }}" class="inline"
+                                      onsubmit="return confirm('Tutup paksa sesi mahasiswa ini?')">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="text-amber-500 hover:underline font-semibold text-xs cursor-pointer">Tutup Paksa</button>
+                                </form>
+                            @endif
                             <form method="POST" action="{{ route('dosen.quiz-sessions.destroy', $s) }}" class="inline"
                                   onsubmit="return confirm('Hapus sesi hasil kuis ini?')">
                                 @csrf @method('DELETE')

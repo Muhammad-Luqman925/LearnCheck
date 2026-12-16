@@ -26,9 +26,14 @@
         <button type="submit" class="lc-btn-secondary !py-2">Filter</button>
     </form>
 
-    <a href="{{ route('dosen.mahasiswa.create') }}" class="lc-btn-primary !py-2 whitespace-nowrap">
-        <span>+ Tambah Peserta</span>
-    </a>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('dosen.mahasiswa.import') }}" class="lc-btn-secondary !py-2 whitespace-nowrap">
+            <span>Import Excel</span>
+        </a>
+        <a href="{{ route('dosen.mahasiswa.create') }}" class="lc-btn-primary !py-2 whitespace-nowrap">
+            <span>+ Tambah Peserta</span>
+        </a>
+    </div>
 </div>
 
 <div class="bento-card overflow-hidden">

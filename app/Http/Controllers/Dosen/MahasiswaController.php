@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Dosen;
 
 use App\Http\Controllers\Controller;
+use App\Imports\MahasiswaImport;
 use App\Models\ClassModel;
 use App\Models\Major;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
 
 class MahasiswaController extends Controller
 {
@@ -153,5 +155,36 @@ class MahasiswaController extends Controller
 
         return redirect()->route('dosen.mahasiswa.index')
             ->with('success', 'Data mahasiswa berhasil dihapus.');
+    }
+
+    public function importForm()
+    {
+        return view('dosen.mahasiswa.import');
+    }
+
+    public function importStore(Request $request)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ]);
+
+        Excel::import(new MahasiswaImport(), $request->file('file'));
+
+        return redirect()->route('dosen.mahasiswa.index')
+            ->with('success', 'Data mahasiswa berhasil diimpor dari Excel/CSV.');
+    }
+
+    public function downloadSample()
+    {
+        $csv = implode("\n", [
+            'nama,nim,email,institusi,jurusan,kelas,password',
+            'Ahmad Fauzi,2025099,ahmad@learncheck.test,Universitas Mulawarman,Pendidikan Fisika,Fisika A 2025,password123',
+            'Siti Aisyah,2025100,siti@learncheck.test,Universitas Mulawarman,Pendidikan Fisika,Fisika B 2025,',
+        ]);
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="template_import_mahasiswa.csv"',
+        ]);
     }
 }

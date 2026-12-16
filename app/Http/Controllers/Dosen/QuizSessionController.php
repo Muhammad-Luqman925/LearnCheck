@@ -22,6 +22,9 @@ class QuizSessionController extends Controller
         $classId = $request->query('class_id');
         $quizId = $request->query('quiz_id');
         $today = $request->boolean('today');
+        $status = $request->query('status', 'all');
+
+        $activeSessionsCount = QuizSession::whereNull('finished_at')->count();
 
         $sessions = QuizSession::query()
             ->with(['user.class', 'user.major', 'quiz', 'answers'])
@@ -33,6 +36,8 @@ class QuizSessionController extends Controller
                 });
             })
             ->when($today, fn ($q) => $q->whereDate('created_at', now()->toDateString()))
+            ->when($status === 'active', fn ($q) => $q->whereNull('finished_at'))
+            ->when($status === 'finished', fn ($q) => $q->whereNotNull('finished_at'))
             ->when($majorId, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('major_id', $majorId)))
             ->when($classId, fn ($q) => $q->whereHas('user', fn ($u) => $u->where('class_id', $classId)))
             ->when($quizId, fn ($q) => $q->where('quiz_id', $quizId))
@@ -78,7 +83,9 @@ class QuizSessionController extends Controller
             'majorId',
             'classId',
             'quizId',
-            'today'
+            'today',
+            'status',
+            'activeSessionsCount'
         ));
     }
 
@@ -99,6 +106,16 @@ class QuizSessionController extends Controller
         $filename = 'rekap_hasil_kuis_mahasiswa_' . now()->format('Ymd_His') . '.xlsx';
 
         return Excel::download(new RekapHasilKuisExport($filters), $filename);
+    }
+
+    public function forceFinish(QuizSession $quizSession)
+    {
+        if ($quizSession->finished_at === null) {
+            $quizSession->update(['finished_at' => now()]);
+            QuizStandingService::forgetQuizCache($quizSession->quiz_id);
+        }
+
+        return back()->with('success', 'Sesi mahasiswa berhasil ditutup paksa.');
     }
 
     public function destroy(QuizSession $quizSession)
