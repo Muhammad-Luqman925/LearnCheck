@@ -8,6 +8,12 @@
 ])
 
 @section('content')
+    @if ($tableMissing ?? false)
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 px-4 py-3 text-sm font-medium">
+            Tabel <code class="font-mono">traffic_logs</code> belum tersedia di database. Silakan jalankan <code class="font-mono">php artisan migrate</code> untuk mulai merekam trafik.
+        </div>
+    @endif
+
     {{-- Header Filter & Aksi --}}
     <div class="bento-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <form method="GET" class="flex flex-wrap items-center gap-2.5">

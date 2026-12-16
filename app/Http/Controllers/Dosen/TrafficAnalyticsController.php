@@ -29,6 +29,29 @@ class TrafficAnalyticsController extends Controller
             default => now()->subDays(6)->startOfDay(),
         };
 
+        $tableReady = TrafficLog::ensureTableExists();
+        $liveQuizSessions = QuizSession::whereNull('finished_at')->count();
+
+        if (! $tableReady) {
+            return view('dosen.traffic.index', [
+                'range' => $range,
+                'roleFilter' => $roleFilter,
+                'totalHits' => 0,
+                'uniqueVisitors' => 0,
+                'avgResponseMs' => 0.0,
+                'errorHits' => 0,
+                'errorRate' => 0.0,
+                'liveQuizSessions' => $liveQuizSessions,
+                'timelineLabels' => [],
+                'timelineSeries' => [],
+                'roleBreakdown' => ['Guest' => 0, 'Mahasiswa' => 0, 'Dosen' => 0, 'Admin' => 0],
+                'deviceBreakdown' => ['Desktop' => 0, 'Mobile' => 0, 'Tablet' => 0, 'Bot' => 0],
+                'topPages' => collect(),
+                'recentLogs' => collect(),
+                'tableMissing' => true,
+            ]);
+        }
+
         $baseQuery = TrafficLog::query()
             ->where('created_at', '>=', $since)
             ->when($roleFilter !== 'all', fn ($q) => $q->where('role', $roleFilter));
@@ -40,7 +63,6 @@ class TrafficAnalyticsController extends Controller
         $avgResponseMs = round((float) ((clone $baseQuery)->avg('response_time_ms') ?? 0), 1);
         $errorHits = (clone $baseQuery)->where('status_code', '>=', 400)->count();
         $errorRate = $totalHits > 0 ? round(($errorHits / $totalHits) * 100, 1) : 0.0;
-        $liveQuizSessions = QuizSession::whereNull('finished_at')->count();
 
         // Time-series chart (DB-agnostic)
         $timestamps = (clone $baseQuery)->pluck('created_at');

@@ -23,8 +23,8 @@ class TrackWebTraffic
         }
 
         try {
-            if (self::$tableExists === null) {
-                self::$tableExists = Schema::hasTable('traffic_logs');
+            if (self::$tableExists !== true) {
+                self::$tableExists = TrafficLog::ensureTableExists();
             }
 
             if (! self::$tableExists) {
